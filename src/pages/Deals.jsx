@@ -394,7 +394,7 @@ const FeatureQuote = ({ img, quote, attribution, cta, to, reverse = false }) => 
    Split testimonial — photo on the left, light panel with copy on the right
    ------------------------------------------------------------------------- */
 
-const SplitQuote = ({ img, eyebrow, headline, body, attribution, cta, to }) => (
+const SplitQuote = ({ img, eyebrow, headline, body, name, role, cta, to }) => (
   <section className="zk-section zk-section--sm hm-split">
     <div className="zk-container">
       <div className="hm-split__card" data-rv="scale">
@@ -406,7 +406,16 @@ const SplitQuote = ({ img, eyebrow, headline, body, attribution, cta, to }) => (
           <blockquote className="hm-split__title">&ldquo;{headline}&rdquo;</blockquote>
           <p className="hm-split__text">
             {body}
-            <span className="hm-split__who">— {attribution}</span>
+            {/* One line on desktop; initials, name and role as a row on phones. */}
+            <span className="hm-split__who">
+              <span className="hm-split__initials" aria-hidden="true">
+                {name.split(' ').map((word) => word[0]).join('')}
+              </span>
+              <span className="hm-split__dash">— </span>
+              <span className="hm-split__name">{name}</span>
+              <span className="hm-split__dash">, </span>
+              <span className="hm-split__role">{role}</span>
+            </span>
           </p>
           <Btn to={to} arrow>{cta}</Btn>
         </div>
@@ -725,7 +734,8 @@ function Deals() {
         eyebrow="From the bench"
         headline="Documentation and traceability are flawless."
         body="I trust their batches the way I trust my own bench notes."
-        attribution="Aisha Khan, Analytical Chemist"
+        name="Aisha Khan"
+        role="Analytical Chemist"
         cta="Request a CoA"
         to="/contact"
       />

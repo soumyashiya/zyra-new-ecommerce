@@ -488,6 +488,16 @@
 .zl-field textarea:focus,
 .zl-field select:focus { border-color: var(--vyral-red); }
 .zl-select { position: relative; }
+/* Checkout styles its <select> with the same class name and its stylesheet
+   stays loaded, which turned this wrapper into a white box with white text. */
+.zl-field .zl-select {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
 .zl-select select {
   appearance: none;
   -webkit-appearance: none;

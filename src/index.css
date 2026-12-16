@@ -867,3 +867,133 @@ ul, ol {
     font-size: clamp(2.75rem, 15vw, 4rem);
   }
 }
+
+/* ==========================================================================
+   Phone type scale
+   One set of sizes for every page. Headings grow with the screen from the
+   smallest phone (320px) to the largest; reading text and labels stay put so
+   they are never too small. rem + vw, so the reader's own text-size setting
+   still counts. `.app` lifts these above the per-page stylesheets, which load
+   later.
+
+                        320    360    390    430    max
+   --type-page          32     34.5   36.4   38.9   40     one per page
+   --type-section       28     30.5   32.4   34.9   36     section headings
+   --type-sub           24     25.5   26.6   28     28     small sections
+   --type-card          18     18.4   18.7   19.1   20     card headings
+   --type-body 16 · --type-text 15 · --type-small 14 · --type-label 13
+   ========================================================================== */
+
+@media (max-width: 749px) {
+  :root {
+    --type-page: clamp(2rem, 0.75rem + 6.25vw, 2.5rem);
+    --type-section: clamp(1.75rem, 0.5rem + 6.25vw, 2.25rem);
+    --type-sub: clamp(1.5rem, 0.75rem + 3.75vw, 1.75rem);
+    --type-card: clamp(1.125rem, 0.925rem + 1vw, 1.25rem);
+    --type-body: 1rem;
+    --type-text: 0.9375rem;
+    --type-small: 0.875rem;
+    --type-label: 0.8125rem;
+
+    --title-md: var(--type-section);
+    --title-sm: var(--type-sub);
+  }
+
+  .app :is(.zl-shop-page__title, .zl-legal__title, .zl-auth__form-title, .pd-title) {
+    font-size: var(--type-page);
+    line-height: 1.1;
+  }
+
+  .app :is(
+    .hm-pair__body h2, .hm-stay__title, .hm-join__title, .hm-split__title,
+    .zl-mission__copy h2, .zl-story__head h2, .zl-values__head h2, .zl-team__head h2,
+    .zl-catalog__head h2, .zl-process__head h2, .zl-faq__head h2, .zl-cta-band h2,
+    .zl-channels__head h2, .zl-form-block__intro h2, .zl-visit__head h2,
+    .pd-related__head h2, .zl-confirm__title
+  ) {
+    font-size: var(--type-section);
+    line-height: 1.1;
+  }
+
+  .app :is(
+    .hm-product__title, .hm-collection__body h3, .hm-stay__item h3,
+    .zl-mission__point h4, .zl-story__body h3, .zl-value__body h3,
+    .zl-process__step h3, .zl-pcard__title, .zl-visit__info-card h4,
+    .zl-summary__title, .zl-checkout-form__section h2
+  ) {
+    font-size: var(--type-card);
+    line-height: 1.25;
+  }
+
+  .app :is(
+    .zl-mission__copy > p, .zl-team__head p, .zl-process__step p,
+    .hm-join__form input, .zl-promo__input, .zl-faq__q,
+    .zl-cart-empty__sub, .zl-confirm__lead, .zl-auth__lead, .zl-cart-item__name
+  ) {
+    font-size: var(--type-body);
+  }
+
+  .app :is(
+    .hdr__drawer-product-title, .hdr__drawer-util,
+    .zk-section-head .zk-lede, .hm-stay__item p, .hm-review p, .hm-collection__body p, .hm-press__quote,
+    .ftr__col a, .ftr__signup-note, .ftr-promises__title,
+    .zl-mission__point p, .zl-story__body p, .zl-value__body p,
+    .zl-pcard__desc, .zl-pcard__btn, .zl-visit__info-card p, .zl-form-block__list li,
+    .zl-btn, .zl-btn-solid, .zl-shop-page__back, .zl-summary__continue,
+    .zl-summary__it-name, .zl-promo__apply, .zl-promo__applied, .zl-error,
+    .zl-confirm__meta-row, .zl-track__step-label
+  ) {
+    font-size: var(--type-text);
+  }
+
+  .app :is(
+    .hdr__drawer-product-price, .ftr-promises__note, .ftr__legal,
+    .zl-pcard__link, .zl-team-card__role, .zl-channel__hint, .zl-form .zl-form__note,
+    .zl-cart-item__unit, .zl-cart-item__remove, .zl-cart-list__clear,
+    .zl-summary__it-sub, .zl-summary__qty, .zl-note, .zl-promo__msg, .zl-promo__remove,
+    .zl-auth__divider, .zl-auth__row, .zl-orders__row-items-more,
+    .zl-track__placed, .zl-track__card h3
+  ) {
+    font-size: var(--type-small);
+  }
+
+  .app :is(
+    .topbar__item, .hdr__best-tag, .hdr__best-sub, .ftr__news-consent,
+    .zl-eyebrow, .zl-banner .zl-banner__labels span,
+    .zl-mission__label, .zl-story__label, .zl-values__label, .zl-team__label,
+    .zl-mission__point-num, .zl-story__caption, .zl-value__kicker,
+    .zl-cta-band__kicker, .zl-pcard__kicker, .zl-channel__label, .zl-field > span,
+    .zl-cart-item__cat, .zl-modal__meta dt, .zl-confirm__meta-row dt,
+    .zl-orders__row-eyebrow, .zl-orders__row-facts dt, .zl-chip, .zl-track__step-time,
+    .zl-pc-bank__rows dt, .zl-legal__eyebrow,
+    .pd-eyebrow, .pd-janoshik-table th
+  ) {
+    font-size: var(--type-label);
+  }
+
+  /* Tight spots: badges over photos, the cart counter, payment chips. */
+  .app :is(.zl-mission__badge-label, .zl-pcard__wl, .ftr__payments li) { font-size: 0.75rem; }
+  .app .hdr__cart-count { font-size: 0.6875rem; }
+  .app .hm-press__card .hm-press__source { font-size: clamp(0.8125rem, 3.75vw, 1.15rem); }
+
+  /* Legal notes: sentences, not tiny spaced capitals. */
+  .app :is(.zl-summary__note, .zl-modal__note, .zl-confirm__note) {
+    font-size: var(--type-label);
+    line-height: 1.5;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  /* Wide tracking at the larger size would push labels onto an extra line. */
+  .app :is(.zl-pcard__kicker, .zl-cta-band__kicker, .zl-cart-item__remove, .zl-cart-list__clear) {
+    letter-spacing: 0.06em;
+    text-wrap: balance;
+  }
+}
+
+/* Smallest phones: room for the one-word press names beside their icons. */
+@media (max-width: 345px) {
+  .app .hm-press__card { column-gap: 6px; padding-inline: 10px; }
+  .app .hm-press__icon { width: 34px; }
+  .app .hm-press__card .hm-press__source { letter-spacing: -0.04em; }
+}
