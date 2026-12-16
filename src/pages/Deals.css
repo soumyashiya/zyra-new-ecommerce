@@ -27,12 +27,21 @@
   /* Copy sits in a column on the leading side, leaving the right of the
      frame for the photograph's subject. */
   place-items: center start;
-  height: clamp(400px, 29vw, 560px);
+  /* Scales with the width all the way up, so ultra-wide screens keep the
+     same crop instead of slicing the faces. */
+  height: clamp(320px, 29vw, 760px);
 }
 
-.hm-hero__card > img {
+/* The <picture> is only a source switch; the img is laid out by the card. */
+.hm-hero__card > picture { display: contents; }
+
+.hm-hero__card img {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
 }
 
 /* Darkens the leading side where the copy sits, plus a light overall lift,
@@ -50,9 +59,10 @@
   flex-direction: column;
   align-items: center;
   gap: var(--sp-6);
-  width: min(100%, 40rem);
-  margin-inline-start: clamp(var(--sp-4), 8vw, 11rem);
-  padding: var(--sp-8) var(--sp-5);
+  /* The photo's leading third is open backdrop; the copy stays inside it. */
+  width: min(34%, 40rem);
+  margin-inline-start: clamp(var(--sp-3), 2vw, 4rem);
+  padding-block: var(--sp-6);
   text-align: center;
   color: #fff;
 }
@@ -78,20 +88,115 @@
   margin-top: var(--sp-2);
 }
 
+.hm-hero__bubbles { display: none; }
+
 @media (max-width: 900px) {
+  /* Stacked: copy on the photo's own backdrop colour, then the photo. Nothing
+     overlaps the faces or the pens. */
   .hm-hero__card {
-    place-items: start center;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
     height: auto;
-    aspect-ratio: 3 / 4;
+    background: linear-gradient(to right, #593024, #7f4c3d);
   }
   .hm-hero__body {
+    grid-row: 1;
     width: 100%;
     margin-inline-start: 0;
-    padding-top: var(--sp-12);
+    padding: var(--sp-10) var(--sp-5) var(--sp-5);
   }
-  /* Copy moves to the top of a portrait frame, so the scrim follows it. */
-  .hm-hero__card .zk-media__scrim--bottom {
-    background: linear-gradient(to bottom, rgb(0 0 0 / 0.62) 0%, rgb(0 0 0 / 0.34) 48%, rgb(0 0 0 / 0.2) 100%);
+  .hm-hero__card img {
+    grid-row: 2;
+    position: static;
+    height: auto;
+    aspect-ratio: 2 / 1; /* all three people */
+    object-position: right center;
+  }
+  .hm-hero__card .zk-media__scrim--bottom { display: none; }
+}
+
+/* Phones: trim only the empty backdrop. The people overlap, so any tighter
+   crop slices a pen; this is the closest one that keeps all three whole. */
+@media (max-width: 600px) {
+  /* Tall opening card: fills most of the first screen, with the edge of the
+     next card still showing so it's clear the page scrolls. svh keeps it
+     steady while the browser's address bar hides. */
+  .hm-hero__card {
+    grid-template-rows: 1fr auto;
+    min-height: clamp(520px, 72svh, 660px);
+    /* Copper light from the top right, deep brown on the left, settling into
+       the photo's own backdrop colour where the two meet. */
+    background:
+      radial-gradient(75% 45% at 100% 0%, rgb(214 140 108 / 0.6), transparent 100%),
+      radial-gradient(70% 40% at 100% 62%, rgb(196 118 88 / 0.42), transparent 100%),
+      radial-gradient(60% 50% at 0% 22%, rgb(70 28 18 / 0.5), transparent 100%),
+      linear-gradient(to right, #6e3d2f, #96593f);
+  }
+  .hm-hero__body {
+    gap: var(--sp-5);
+    padding-block: var(--sp-10) var(--sp-6);
+  }
+
+  /* ---- Glass bubbles ---- */
+  .hm-hero__bubbles {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .hm-hero__bubbles span {
+    position: absolute;
+    width: var(--d);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1px solid rgb(255 205 180 / 0.38);
+    background:
+      radial-gradient(circle at 30% 24%, rgb(255 228 212 / 0.34) 0%, transparent 22%),
+      radial-gradient(circle at 74% 80%, rgb(255 190 158 / 0.3) 0%, transparent 34%),
+      radial-gradient(circle, transparent 56%, rgb(255 196 168 / 0.2) 100%);
+    box-shadow: inset 0 0 14px rgb(255 206 182 / 0.2);
+  }
+  .hm-hero__bubbles span:nth-child(1) { --d: 24%; top: 7%; right: -13%; }
+  .hm-hero__bubbles span:nth-child(2) { --d: 17%; top: 23%; left: -6%; }
+  .hm-hero__bubbles span:nth-child(3) { --d: 9%; top: 29%; right: -3%; }
+  .hm-hero__bubbles span:nth-child(4) { --d: 15.5%; top: 55%; right: -5%; }
+  /* Large, barely-there ring rising behind the people. */
+  .hm-hero__bubbles span:nth-child(5) {
+    --d: 54%;
+    top: 52%;
+    left: -22%;
+    border-color: rgb(255 205 180 / 0.2);
+    background: none;
+    box-shadow: none;
+  }
+  .hm-hero__card img {
+    position: relative; /* with z-index: keeps the bubbles behind the people */
+    z-index: 1;
+    aspect-ratio: 17 / 10;
+    object-position: 89% center;
+  }
+  /* One word per line, so the headline can run large. */
+  .hm-hero__title {
+    max-width: min-content;
+    font-size: clamp(3.5rem, 18vw, 5.25rem);
+    line-height: 0.98;
+  }
+  .hm-hero__sub { margin-top: 0; font-size: 1.0625rem; }
+  /* Solid main action, easy to see and reach with a thumb. */
+  .hm-hero__body > div:last-child {
+    width: 56%;
+    min-width: 190px;
+    max-width: 280px;
+  }
+  .hm-hero__card .hm-hero__btn {
+    --btn-bg: #f9f3ee;
+    --btn-border: #f9f3ee;
+    --btn-fg: #4a2015;
+    width: 100%;
+    min-height: 50px;
+    padding-inline: var(--sp-4);
+    margin-top: 0;
+    box-shadow: 0 0 0 2px rgb(226 138 100 / 0.6), 0 0 18px 3px rgb(232 146 108 / 0.4);
   }
 }
 
@@ -113,7 +218,7 @@
 .hm-pair__card {
   display: flex;
   align-items: center;
-  height: clamp(340px, 22vw, 440px);
+  height: clamp(340px, 22vw, 580px);
 }
 
 .hm-pair__card > img {
@@ -145,6 +250,11 @@
    photograph — bias the crop so `cover` doesn't slice it off. */
 .hm-pair__card--new > img {
   object-position: 90% 50%;
+}
+
+/* Side-by-side layout: keep the copy on the grass, clear of the faces. */
+@media (min-width: 901px) {
+  .hm-pair__card--new .hm-pair__body { max-width: min(34rem, 46%); }
 }
 
 /* Stacked layout: copy sits at the bottom, so the scrim rises from there. */
@@ -190,6 +300,7 @@
 
 .hm-pair__cta {
   margin-top: var(--sp-1);
+  white-space: nowrap;
   font-family: var(--font-body, inherit);
   font-weight: var(--font-medium);
 }
@@ -227,6 +338,72 @@
 @media (max-width: 600px) {
   .hm-pair__card { aspect-ratio: 4 / 5; }
   .hm-pair__body { gap: var(--sp-3); }
+}
+
+@media (max-width: 900px) {
+  /* Retatrutide is a landscape photo with the pen along its bottom edge, so
+     here the copy goes under the photo rather than over the product. */
+  .hm-pair__card--new {
+    flex-direction: column;
+    align-items: stretch;
+    aspect-ratio: auto;
+    /* Starts on the teal of the jumper at the photo's foot, so the photo can
+       dissolve into it, then deepens to the green of the grass. */
+    background:
+      radial-gradient(90% 60% at 100% 62%, rgb(120 178 160 / 0.28) 0%, transparent 70%),
+      linear-gradient(to bottom, #2f5a52 0%, #2f5a52 48%, #1b4231 74%, #10291b 100%);
+  }
+  .hm-pair__card--new > img {
+    position: static;
+    height: auto;
+    aspect-ratio: 7 / 5;
+    object-position: right center;
+    /* The pen ends 20% above the photo's lower edge: fade only below it. */
+    -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 17%);
+    mask-image: linear-gradient(to top, transparent 0%, #000 17%);
+  }
+  .hm-pair__card--new .zk-media__scrim--left { display: none; }
+  .hm-pair__card--new .hm-pair__body {
+    max-width: none;
+    padding-top: var(--sp-3);
+  }
+  .hm-pair__card--new .hm-pair__cta {
+    --btn-bg: #f4f8f1;
+    --btn-border: #f4f8f1;
+    --btn-fg: #14301f;
+    --btn-fg-hover: #14301f;
+    font-weight: var(--font-bold);
+  }
+}
+
+@media (max-width: 600px) {
+  .hm-pair__card--new .hm-pair__body { padding-bottom: var(--sp-6); }
+  .hm-pair__card--new h2 { font-size: clamp(1.9rem, 9vw, 2.4rem); }
+  .hm-pair__cta {
+    align-self: stretch;
+    min-height: 52px;
+    margin-top: var(--sp-2);
+  }
+}
+
+/* Stacked cards: as each one scrolls in, its photo eases back from a slight
+   zoom while the copy rises line by line. */
+@media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .hm-pair__card > img { transition: transform 1.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .hm-pair__card:not(.is-rv) > img { transform: scale(1.14); }
+  .hm-pair__body > * {
+    transition:
+      opacity 0.6s ease-out var(--rise, 0ms),
+      transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) var(--rise, 0ms);
+  }
+  .hm-pair__body > :nth-child(1) { --rise: 200ms; }
+  .hm-pair__body > :nth-child(2) { --rise: 290ms; }
+  .hm-pair__body > :nth-child(3) { --rise: 380ms; }
+  .hm-pair__body > :nth-child(4) { --rise: 470ms; }
+  .hm-pair__card:not(.is-rv) .hm-pair__body > * {
+    opacity: 0;
+    transform: translateY(22px);
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -344,24 +521,215 @@
   max-width: 24ch;
 }
 
-@media (max-width: 900px) {
-  .hm-press { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Four across is only roomy enough for the wordmarks on wide screens. */
+@media (min-width: 901px) and (max-width: 1280px) {
+  .hm-press__card { padding-inline: var(--sp-3); }
+  .hm-press__source--didone { font-size: clamp(1.15rem, 2vw, 1.6rem); }
+  .hm-press__source--heavy { font-size: clamp(1rem, 1.8vw, 1.45rem); }
+  .hm-press__source--serif { font-size: clamp(1.25rem, 2.1vw, 1.7rem); }
 }
 
-/* Phones: keep two compact tiles per row rather than four tall ones. */
-@media (max-width: 600px) {
-  .hm-press { gap: var(--sp-3); }
-  .hm-press__card {
-    min-height: 0;
-    padding: var(--sp-6) var(--sp-3);
-    gap: var(--sp-3);
+/* Stacked-layout extras: waves, card icons and card arrows. */
+.hm-intro__art,
+.hm-press__icon,
+.hm-press__go { display: none; }
+
+/* Phones and tablets: warm cream backdrop with soft waves, and the press
+   quotes on frosted cards with an icon each. */
+@media (max-width: 900px) {
+  .hm-intro {
+    --ink: #140b12;
+    --accent-deep: #d94a08;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background:
+      radial-gradient(70% 22% at 0% 2%, rgb(255 226 205 / 0.75), transparent 100%),
+      radial-gradient(60% 26% at 100% 42%, rgb(255 216 190 / 0.7), transparent 100%),
+      radial-gradient(80% 24% at 100% 100%, rgb(255 214 186 / 0.75), transparent 100%),
+      radial-gradient(60% 24% at 0% 78%, rgb(255 226 206 / 0.6), transparent 100%),
+      #fcf6f2;
   }
-  .hm-press__source { min-height: 26px; white-space: normal; text-align: center; }
-  .hm-press__source--didone { font-size: 1.05rem; }
-  .hm-press__source--heavy { font-size: 0.95rem; }
-  .hm-press__source--serif { font-size: 1.15rem; }
-  .hm-press__source--paper { font-size: 0.75rem; }
-  .hm-press__quote { font-size: 0.85rem; }
+
+  /* ---- Backdrop ---- */
+  .hm-intro__art {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .hm-intro__waves {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* ---- Heading ---- */
+  .hm-intro__rating {
+    min-height: 44px;
+    gap: var(--sp-3);
+    font-size: 0.95rem;
+  }
+  .hm-intro__rating strong {
+    padding-left: var(--sp-3);
+    border-left: 1px solid rgb(20 11 18 / 0.45);
+    font-weight: var(--font-regular, 400);
+    line-height: 1.5;
+    color: #4a4246;
+  }
+  .hm-intro__title {
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .hm-intro__title em { color: var(--accent-deep); }
+  .hm-intro__title em::after {
+    bottom: -0.14em;
+    height: 0.16em;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 16' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g'%3E%3Cstop stop-color='%23E8550D'/%3E%3Cstop offset='1' stop-color='%23F9A563'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M4 12C42 4.500 92 2.800 152 5.500c17 1 32 3.100 44 5.600' stroke='url(%23g)' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
+  .hm-intro .zk-lede {
+    max-width: 36ch;
+    color: #51484b;
+  }
+
+  /* ---- Cards ---- */
+  .hm-press {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-4);
+  }
+  .hm-press__card {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    gap: var(--sp-4);
+    align-items: center;
+    min-height: 0;
+    padding: var(--sp-6);
+    border: 1px solid #fff;
+    border-radius: 28px;
+    background: linear-gradient(150deg, rgb(255 255 255 / 0.88) 0%, rgb(255 247 241 / 0.74) 55%, rgb(255 238 226 / 0.8) 100%);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 14px 30px rgb(190 105 60 / 0.13), 0 2px 6px rgb(190 105 60 / 0.06);
+    text-align: left;
+  }
+  .hm-press__icon {
+    display: grid;
+    place-items: center;
+    width: 76px;
+    aspect-ratio: 1;
+    border: 1px solid rgb(255 255 255 / 0.95);
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 60%, #ffdcc2 0%, #ffe9da 60%, #fff3ea 100%);
+    box-shadow: 0 4px 12px rgb(214 120 66 / 0.16);
+    color: var(--ink);
+  }
+  .hm-press__icon svg { width: 54%; height: auto; }
+  .hm-press__hot { color: var(--accent-deep); }
+
+  /* All four names share one typeface here, with a short orange rule. */
+  .hm-press__card .hm-press__source {
+    display: block;
+    min-height: 0;
+    margin: 0;
+    padding: 0 0 var(--sp-3);
+    border: 0;
+    background: linear-gradient(to right, var(--color-accent), rgb(255 190 145 / 0.2)) left bottom / 52px 2px no-repeat;
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: var(--font-bold);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    white-space: normal;
+    color: var(--ink);
+  }
+  .hm-press__quote {
+    grid-column: 2;
+    align-self: start;
+    max-width: none;
+    font-size: 1rem;
+    line-height: 1.4;
+    color: #453c40;
+  }
+  /* The arrow is the link; its ::after makes the whole card tappable. */
+  .hm-press__go {
+    grid-column: 1 / -1;
+    justify-self: end;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 34px;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(#ffeadb, #ffdcc6);
+    color: var(--accent-deep);
+  }
+  .hm-press__go::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 28px;
+  }
+  .hm-press__go:focus-visible { outline: none; }
+  .hm-press__go:focus-visible::after { outline: 2px solid var(--accent-deep); outline-offset: 2px; }
+  /* Move the icon, never the link: a transform on the link would shrink its
+     ::after to the pill mid-press and the tap would be lost. */
+  .hm-press__go svg { transition: transform 0.25s; }
+  .hm-press__card:active .hm-press__go svg { transform: translateX(4px); }
+}
+
+/* Phones: smaller icons, and the quote takes the full width of its card so it
+   stays readable. */
+@media (max-width: 600px) {
+  .hm-intro__title { font-size: clamp(1.7rem, 8.7vw, 3rem); }
+  .hm-intro__head { gap: var(--sp-4); }
+  .hm-press { gap: var(--sp-3); margin-top: var(--sp-8); }
+  .hm-press__card {
+    gap: var(--sp-3) clamp(6px, 2.2vw, 12px);
+    padding: clamp(12px, 3.7vw, 20px);
+    border-radius: 22px;
+  }
+  .hm-press__go::after { border-radius: 22px; }
+  .hm-press__icon { width: clamp(38px, 12.5vw, 64px); }
+  .hm-press__card .hm-press__source {
+    padding-bottom: var(--sp-2);
+    background-size: 36px 2px;
+    font-size: clamp(0.75rem, 3.75vw, 1.15rem);
+  }
+  .hm-press__quote {
+    grid-column: 1 / -1;
+    font-size: clamp(0.875rem, 3.9vw, 1.0625rem);
+  }
+  .hm-press__go { width: 40px; height: 30px; }
+}
+
+/* Stars pop in, the underline draws itself, and each card's icon springs up as its orange rule draws. */
+@media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .hm-intro__rating .zk-stars svg {
+    transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.25, 1) var(--pop, 150ms);
+  }
+  .hm-intro__rating .zk-stars svg:nth-child(2) { --pop: 230ms; }
+  .hm-intro__rating .zk-stars svg:nth-child(3) { --pop: 310ms; }
+  .hm-intro__rating .zk-stars svg:nth-child(4) { --pop: 390ms; }
+  .hm-intro__rating .zk-stars svg:nth-child(5) { --pop: 470ms; }
+  .hm-intro__rating:not(.is-rv) .zk-stars svg { transform: scale(0) rotate(-40deg); }
+
+  .hm-intro__title em::after {
+    clip-path: inset(0 0 0 0);
+    transition: clip-path 0.8s cubic-bezier(0.6, 0, 0.2, 1) 0.5s;
+  }
+  .hm-intro__title:not(.is-rv) em::after { clip-path: inset(0 100% 0 0); }
+
+  .hm-press__icon {
+    transition: transform 0.7s cubic-bezier(0.2, 0.9, 0.25, 1) calc(var(--reveal-delay, 0ms) + 250ms);
+  }
+  .hm-press__card .hm-press__source {
+    transition: background-size 0.7s cubic-bezier(0.6, 0, 0.2, 1) calc(var(--reveal-delay, 0ms) + 350ms);
+  }
+  .hm-press__card:not(.is-rv) .hm-press__icon { transform: scale(0.4); }
+  .hm-press__card:not(.is-rv) .hm-press__source { background-size: 0 2px; }
 }
 
 /* --------------------------------------------------------------------------
@@ -563,6 +931,7 @@
   color: #fff;
   font-size: 1.05rem;
   font-weight: var(--font-bold);
+  white-space: nowrap;
   text-shadow: 0 1px 1px rgb(0 0 0 / 0.12);
   box-shadow: 0 10px 22px rgb(var(--pc-glow, 242 107 15) / 0.35);
   cursor: pointer;
@@ -613,6 +982,10 @@
 
 @media (max-width: 749px) {
   .hm-product__body { padding: var(--sp-3) var(--sp-5) var(--sp-5); }
+}
+
+/* Cards sit at their minimum width up to here, so the actions run compact. */
+@media (max-width: 1280px) {
   .hm-product__add { min-height: 48px; padding-inline: var(--sp-6); }
   .hm-product__like { width: 48px; height: 48px; }
 }
@@ -753,13 +1126,13 @@
   }
   .hm-partners__list li { min-height: 64px; }
   .pm--grid svg { width: 32px; height: 32px; }
-  .pm--grid span { font-size: 0.7rem; }
-  .pm--script { font-size: 1.35rem; }
+  .pm--grid span { font-size: clamp(0.625rem, 2.9vw, 0.75rem); }
+  .pm--script { font-size: clamp(1.05rem, 5.2vw, 1.35rem); }
   .pm--badge { width: 64px; height: 64px; }
   .pm--badge b { font-size: 0.9rem; }
-  .pm--outline { font-size: 1.05rem; }
+  .pm--outline { font-size: clamp(0.85rem, 4.2vw, 1.05rem); }
   .pm--box { font-size: 0.8rem; }
-  .pm--flourish { font-size: 1.2rem; }
+  .pm--flourish { font-size: clamp(0.95rem, 4.6vw, 1.2rem); }
 }
 
 /* --------------------------------------------------------------------------
@@ -772,12 +1145,11 @@
   /* Matches the photo's own 2.4 : 1 shape so the whole packshot shows
      instead of being cropped at the sides. */
   aspect-ratio: 12 / 5;
-  min-height: 400px;
 }
 
 /* The photo's left ~45% is open backdrop; keep the quote inside it so it
    never runs over the carton. */
-@media (min-width: 750px) {
+@media (min-width: 901px) {
   .hm-quote__card:not(.is-reverse) .hm-quote__body {
     width: min(40rem, 42%);
   }
@@ -825,21 +1197,62 @@
   color: rgb(255 255 255 / 0.88);
 }
 
-@media (max-width: 749px) {
-  .hm-quote__card {
-    aspect-ratio: 3 / 4;
-    min-height: 0;
-    align-items: flex-end;
+/* Stacked: the whole packshot on top, melting into a light coral panel that
+   carries the quote, so the card reads as one piece with the photo. */
+@media (max-width: 900px) {
+  .hm-quote__card,
+  .hm-quote__card.is-reverse {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    aspect-ratio: auto;
+    background: linear-gradient(to bottom, #fdb9ac 0%, #fdb9ac 38%, #ffe3da 68%, #fff3ed 100%);
   }
-  /* The portrait frame crops hard, so keep the product (right side of the
-     photo) in view rather than the empty left. */
-  .hm-quote__card > img { object-position: 72% center; }
-  .hm-quote__card.is-reverse { justify-content: flex-start; }
-  .hm-quote__card .zk-media__scrim--left,
-  .hm-quote__card.is-reverse .zk-media__scrim--left {
-    background: linear-gradient(to top, rgb(0 0 0 / 0.82) 0%, rgb(0 0 0 / 0.5) 50%, transparent 80%);
+  .hm-quote__card > img {
+    position: static;
+    height: auto;
+    aspect-ratio: 12 / 5;
+    -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 9%);
+    mask-image: linear-gradient(to top, transparent 0%, #000 9%);
   }
-  .hm-quote__text { font-size: clamp(1.35rem, 5.6vw, 1.75rem); line-height: 1.15; }
+  .hm-quote__card .zk-media__scrim--left { display: none; }
+  .hm-quote__body {
+    width: 100%;
+    gap: var(--sp-5);
+    padding: var(--sp-5) var(--sp-8) var(--sp-8);
+    color: #3d1611;
+  }
+  .hm-quote__text {
+    font-size: 1.75rem;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .hm-quote__who {
+    font-size: var(--text-base);
+    font-weight: var(--font-medium);
+    color: #6e3a30;
+  }
+  /* Solid brand button: the white outline would vanish on the light panel. */
+  .hm-quote__card .zk-btn {
+    --btn-bg: var(--color-accent);
+    --btn-border: var(--color-accent);
+    --btn-fill: #3d1611;
+    --btn-fg-hover: #fff;
+  }
+}
+
+@media (max-width: 600px) {
+  /* Trim the photo's empty left side; carton and pen stay whole. */
+  .hm-quote__card > img {
+    aspect-ratio: 7 / 5;
+    object-position: 84% center;
+  }
+  .hm-quote__body { padding: var(--sp-4) var(--sp-6) var(--sp-6); }
+  .hm-quote__text { font-size: clamp(1.4rem, 6.2vw, 1.75rem); }
+  .hm-quote__card .zk-btn {
+    width: 100%;
+    min-height: 52px;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -928,16 +1341,57 @@
   background: var(--gradient-accent);
 }
 
-@media (max-width: 749px) {
+/* Tablets: still side by side, with an even split so the photo is as tall as
+   the copy; on the smallest it stretches to fill. */
+@media (min-width: 601px) and (max-width: 900px) {
+  .hm-split__card { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+}
+@media (min-width: 601px) and (max-width: 749px) {
+  .hm-split__media { aspect-ratio: auto; min-height: 400px; }
+  .hm-split__media img { object-position: center bottom; }
+  .hm-split__body { padding: var(--sp-8) var(--sp-6); }
+}
+
+/* Phones: the tabletop at the foot of the photo runs on into the panel, so
+   picture and quote read as one piece. */
+@media (max-width: 600px) {
   .hm-split__card {
     grid-template-columns: minmax(0, 1fr);
+    background: linear-gradient(to bottom, #ddc0a3 0%, #ddc0a3 56%, #f6e6d6 76%, #fdf6ee 100%);
   }
   .hm-split__media {
-    aspect-ratio: 1122 / 1402;
+    /* The carton ends 6% above the photo's lower edge: fade only below it. */
+    -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 5.5%);
+    mask-image: linear-gradient(to top, transparent 0%, #000 5.5%);
   }
-  .hm-split__title { margin-top: var(--sp-4); }
-  .hm-split__text,
-  .hm-split__body .zk-btn { margin-top: var(--sp-6); }
+  .hm-split__body { padding: var(--sp-3) var(--sp-6) var(--sp-6); }
+  .hm-split__eyebrow {
+    font-weight: var(--font-semibold);
+    letter-spacing: 0.2em;
+    /* Deeper than the brand orange, which is too faint on the sand. */
+    color: #8f3208;
+  }
+  .hm-split__title {
+    margin-top: var(--sp-3);
+    max-width: none;
+    font-size: clamp(1.65rem, 7.6vw, 2.1rem);
+    text-wrap: balance;
+  }
+  .hm-split__text {
+    margin-top: var(--sp-4);
+    line-height: 1.55;
+  }
+  .hm-split__who {
+    margin-top: var(--sp-4);
+    padding-top: var(--sp-4);
+    border-top: 1px solid rgb(74 32 21 / 0.18);
+  }
+  .hm-split__text { width: 100%; max-width: none; }
+  .hm-split__body .zk-btn {
+    width: 100%;
+    min-height: 52px;
+    margin-top: var(--sp-5);
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -1126,7 +1580,19 @@
   .hm-stay__list { max-width: 40rem; }
 }
 
-@media (max-width: 560px) {
+/* Tablets: reasons in two columns and one row of photos, rather than a long
+   list followed by two screens of portraits. */
+@media (min-width: 601px) and (max-width: 1024px) {
+  .hm-stay__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-6) var(--sp-8);
+    max-width: none;
+  }
+  .hm-stay__photos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) {
   .hm-stay__photos { gap: var(--sp-3); }
 }
 
@@ -1189,6 +1655,17 @@
 @media (max-width: 860px) {
   .hm-about__grid { grid-template-columns: minmax(0, 1fr); }
   .hm-about__media { aspect-ratio: 1346 / 1168; }
+}
+
+/* Phones: three even columns so the last stat doesn't drop to its own row. */
+@media (max-width: 600px) {
+  .hm-about__stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sp-3);
+    width: 100%;
+  }
+  .hm-about__stats span { line-height: 1.3; }
 }
 
 /* --------------------------------------------------------------------------
@@ -1272,6 +1749,39 @@
   .hm-review {
     position: static;
     width: 100%;
+  }
+}
+
+/* Phones: swipe through the reviews instead of scrolling past five stacked
+   cards. The next card peeks in to show there is more. */
+@media (max-width: 600px) {
+  .hm-reviews__stage {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: auto auto;
+    grid-template-columns: repeat(5, 84%);
+    align-items: stretch;
+    gap: var(--sp-4) var(--sp-3);
+    margin-inline: calc(var(--page-padding) * -1);
+    padding: 0 var(--page-padding) var(--sp-8);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--page-padding);
+    scrollbar-width: none;
+  }
+  .hm-reviews__stage::-webkit-scrollbar { display: none; }
+  .hm-reviews__stat {
+    grid-area: 1 / 1 / 2 / 6;
+    position: sticky;
+    left: 0;
+    width: max-content;
+  }
+  .hm-review {
+    grid-row: 2;
+    scroll-snap-align: start;
+    opacity: 1;
+    transform: none;
   }
 }
 

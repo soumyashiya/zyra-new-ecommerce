@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { Eye, EyeOff, Lock, Mail, User } from 'lucide-react'
 import { useAuth } from '../context/auth-context'
 import './Cart.css'
 
@@ -19,8 +20,14 @@ function Signin() {
   const [form, setForm] = useState({ name: '', email: '', password: '', remember: true })
   const [status, setStatus] = useState('idle')
   const [error, setError] = useState(null)
+  const [showPassword, setShowPassword] = useState(false)
 
   const onField = (name, value) => setForm((f) => ({ ...f, [name]: value }))
+
+  const switchMode = (next) => {
+    setMode(next)
+    setError(null)
+  }
 
   const submit = async (e) => {
     e.preventDefault()
@@ -84,7 +91,8 @@ function Signin() {
           </div>
 
           <div className="zl-auth__form-wrap">
-            <h2 className="zl-auth__form-title">
+            {/* Keyed by mode so the heading re-enters when the tab changes. */}
+            <h2 className="zl-auth__form-title" key={mode}>
               {mode === 'signin' ? (
                 <>Welcome <em>back.</em></>
               ) : (
@@ -97,45 +105,73 @@ function Signin() {
                 : 'Create a researcher account to track orders and receive CoAs.'}
             </p>
 
+            <div className="zl-auth__tabs" data-mode={mode} role="group" aria-label="Sign in or create an account">
+              <button type="button" aria-pressed={mode === 'signin'} onClick={() => switchMode('signin')}>
+                Sign in
+              </button>
+              <button type="button" aria-pressed={mode === 'signup'} onClick={() => switchMode('signup')}>
+                Create account
+              </button>
+            </div>
+
             <form className="zl-auth__form" onSubmit={submit}>
               {mode === 'signup' && (
-                <label className="zl-auth__field">
+                <label className="zl-auth__field zl-auth__field--name">
                   <span>Full name</span>
-                  <input
-                    className="zl-input"
-                    value={form.name}
-                    onChange={(e) => onField('name', e.target.value)}
-                    placeholder="Dr. Layla Faour"
-                    autoComplete="name"
-                    required
-                  />
+                  <div className="zl-auth__control">
+                    <User className="zl-auth__icon" size={19} aria-hidden="true" />
+                    <input
+                      className="zl-input"
+                      value={form.name}
+                      onChange={(e) => onField('name', e.target.value)}
+                      placeholder="Dr. Layla Faour"
+                      autoComplete="name"
+                      required
+                    />
+                  </div>
                 </label>
               )}
               <label className="zl-auth__field">
                 <span>Email</span>
-                <input
-                  className="zl-input"
-                  type="email"
-                  value={form.email}
-                  onChange={(e) => onField('email', e.target.value)}
-                  placeholder="you@lab.com"
-                  autoComplete="email"
-                  required
-                />
+                <div className="zl-auth__control">
+                  <Mail className="zl-auth__icon" size={19} aria-hidden="true" />
+                  <input
+                    className="zl-input"
+                    type="email"
+                    value={form.email}
+                    onChange={(e) => onField('email', e.target.value)}
+                    placeholder="you@lab.com"
+                    autoComplete="email"
+                    required
+                  />
+                </div>
               </label>
-              <label className="zl-auth__field">
-                <span>Password</span>
-                <input
-                  className="zl-input"
-                  type="password"
-                  value={form.password}
-                  onChange={(e) => onField('password', e.target.value)}
-                  placeholder="At least 8 characters"
-                  autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-                  required
-                  minLength={8}
-                />
-              </label>
+              {/* Not a wrapping label: it would add the toggle's name to the input's. */}
+              <div className="zl-auth__field">
+                <span><label htmlFor="auth-password">Password</label></span>
+                <div className="zl-auth__control">
+                  <Lock className="zl-auth__icon" size={19} aria-hidden="true" />
+                  <input
+                    id="auth-password"
+                    className="zl-input"
+                    type={showPassword ? 'text' : 'password'}
+                    value={form.password}
+                    onChange={(e) => onField('password', e.target.value)}
+                    placeholder="At least 8 characters"
+                    autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+                    required
+                    minLength={8}
+                  />
+                  <button
+                    type="button"
+                    className="zl-auth__reveal"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                  </button>
+                </div>
+              </div>
 
               <div className="zl-auth__row">
                 {mode === 'signin' ? (
@@ -151,11 +187,15 @@ function Signin() {
                     <Link to="/forgot-password">Forgot password?</Link>
                   </>
                 ) : (
-                  <span>By continuing you agree to our terms &amp; privacy policy.</span>
+                  <span>
+                    By continuing you agree to our{' '}
+                    <Link to="/terms-of-service" target="_blank">terms</Link> &amp;{' '}
+                    <Link to="/privacy-policy" target="_blank">privacy policy</Link>.
+                  </span>
                 )}
               </div>
 
-              {error && <p className="zl-error">{error}</p>}
+              {error && <p className="zl-error" role="alert">{error}</p>}
               <button
                 type="submit"
                 className="zl-btn-solid zl-auth__cta"
@@ -179,14 +219,14 @@ function Signin() {
                   <>Don&apos;t have an account?{' '}
                     <a
                       href="#toggle"
-                      onClick={(e) => { e.preventDefault(); setMode('signup') }}
+                      onClick={(e) => { e.preventDefault(); switchMode('signup') }}
                     >Create one</a>
                   </>
                 ) : (
                   <>Already have an account?{' '}
                     <a
                       href="#toggle"
-                      onClick={(e) => { e.preventDefault(); setMode('signin') }}
+                      onClick={(e) => { e.preventDefault(); switchMode('signin') }}
                     >Sign in</a>
                   </>
                 )}

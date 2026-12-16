@@ -789,3 +789,81 @@ ul, ol {
     font-size: 16px;
   }
 }
+
+/* ==========================================================================
+   Inner-page banners (About, Services, Contact) on tablets and phones
+   All three use the wide home hero photo. Cropping it into a tall frame cuts
+   the people and pens, so the title stacks on the photo's backdrop colour and
+   the photo sits whole underneath, the same as the home hero.
+   ========================================================================== */
+@media (max-width: 900px) {
+  .app .zl-banner.zl-banner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-4);
+    height: auto;
+    min-height: 0;
+    aspect-ratio: auto;
+    padding-top: var(--sp-10);
+    background: linear-gradient(to right, #593024, #7f4c3d);
+  }
+  .app .zl-banner .zl-banner__labels {
+    position: static;
+    transform: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--sp-2) var(--sp-4);
+    width: 100%;
+    margin: 0;
+    padding-inline: var(--sp-4);
+  }
+  .app .zl-banner .zl-banner__labels span {
+    font-family: var(--font-body);
+    font-size: var(--text-xs);
+    font-weight: var(--font-medium);
+    letter-spacing: 0.16em;
+  }
+  .app .zl-banner .zl-banner__title {
+    position: static;
+    transform: none;
+    align-self: center;
+    margin: 0;
+    padding-inline: var(--sp-4);
+    font-size: clamp(2.5rem, 13vw, 4rem);
+  }
+  /* Brand orange is too close to the brown backdrop to read. */
+  .app .zl-banner .zl-banner__title-sub { color: #ffb38a; }
+  .app .zl-banner .zl-banner__scrim { display: none; }
+  .app .zl-banner .zl-banner__bg {
+    position: relative;
+    inset: auto;
+    order: 3;
+    width: 100%;
+    aspect-ratio: 2 / 1;
+    /* Cutout: the backdrop fades into the card while the people stay solid.
+       !important because the desktop photo is set inline. */
+    background-image: url('./assets/new-images/hero-cutout.webp') !important;
+    background-position: right center;
+    filter: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .app .zl-banner.zl-banner { background: linear-gradient(to right, #63372b, #895445); }
+  .app .zl-banner .zl-banner__bg {
+    aspect-ratio: 7 / 4;
+    background-position: 92% center;
+  }
+  .app .zl-banner.zl-banner {
+    min-height: clamp(420px, 60svh, 540px);
+    padding-top: var(--sp-8);
+  }
+  /* Auto margins centre the title in the space above the photo. */
+  .app .zl-banner .zl-banner__labels { margin-top: auto; }
+  .app .zl-banner .zl-banner__title {
+    margin-bottom: auto;
+    font-size: clamp(2.75rem, 15vw, 4rem);
+  }
+}

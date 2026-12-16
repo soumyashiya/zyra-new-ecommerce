@@ -51,16 +51,16 @@
   flex: 1 0 auto;
 }
 
-/* The page's own bottom padding sits below the footer, so the footer needs
-   its own breathing room above it. Full-bleed: .zl-shop-page has its own
-   left/right padding (for the page content), which the footer would
-   otherwise inherit as an unwanted inset — break it out to span the full
-   viewport width edge-to-edge, same as the footer looks on every other page. */
-.zl-shop-page > .ftr-promises,
-.zl-shop-page > .ftr {
-  width: 100vw;
-  margin-left: 50%;
-  transform: translateX(-50%);
+/* Pages with a footer: the side gutter moves from the shell to the content
+   column, so the footer is naturally edge-to-edge. (100vw would count the
+   scrollbar and push the footer off-centre.) */
+.zl-shop-page:has(> .ftr) {
+  padding-inline: 0;
+}
+
+.zl-shop-page:has(> .ftr) > .zl-shop-page__inner {
+  max-width: calc(1240px + 32px);
+  padding-inline: 16px;
 }
 
 .zl-shop-page > .ftr-promises {
@@ -880,6 +880,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 20px;
   min-height: 560px;
   overflow: hidden;
 }
@@ -1036,7 +1037,7 @@
 
 /* ---------- <=1024: tighten the shell + rails, keep 2-col ---------- */
 @media (max-width: 1024px) {
-  .zl-shop-page { padding: clamp(104px, 10vw, 120px) clamp(16px, 3vw, 24px) 88px; }
+  .zl-shop-page { padding: clamp(32px, 5vw, 56px) clamp(16px, 3vw, 24px) 88px; }
   .zl-shop-grid { gap: clamp(28px, 4vw, 56px); grid-template-columns: 1.3fr 1fr; }
   .zl-summary { padding: clamp(20px, 3vw, 28px); }
   .zl-cart-item__media { flex: 0 0 120px; width: 120px; height: 120px; }
@@ -1055,7 +1056,7 @@
 
 /* ---------- <=768: mobile form ergonomics + fluid headings ---------- */
 @media (max-width: 768px) {
-  .zl-shop-page { padding: clamp(96px, 14vw, 112px) 16px 72px; }
+  .zl-shop-page { padding: 36px 16px 72px; }
   .zl-shop-page__title { font-size: clamp(1.75rem, 6vw, 2.4rem); }
   .zl-shop-page__head {
     flex-direction: column;
@@ -1089,7 +1090,7 @@
 
 /* ---------- <=640: cart line item reflows to a stacked card ---------- */
 @media (max-width: 640px) {
-  .zl-shop-page { padding: clamp(92px, 20vw, 100px) 16px 64px; }
+  .zl-shop-page { padding: 28px 16px 64px; }
 
   .zl-cart-item {
     flex-direction: column;
@@ -1541,4 +1542,426 @@
     gap: 12px;
   }
   .zl-orders__row { padding: 18px 18px; }
+}
+
+/* Touch screens: text links get a full-height tap area. */
+@media (max-width: 768px) {
+  .zl-shop-page__back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* =========================================================================
+   Auth screens (Signin, ForgotPassword, ResetPassword)
+   Warm cream backdrop and the form on one white card. Desktop sets it beside a
+   copper brand panel; up to 960px that panel becomes a short list of
+   assurances under the card.
+   ========================================================================= */
+
+.zl-shop-page--auth {
+  --auth-ink: #140b12;
+  --auth-accent: #cf4706;
+  justify-content: flex-start;
+  min-height: 100svh;
+  padding: 14px max(16px, env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 800' preserveAspectRatio='none' fill='none'%3E%3Cpath d='M400 90C340 104 316 150 322 196 350 240 384 214 400 176Z' fill='%23ffdcc3' opacity='.5'/%3E%3Cpath d='M170 800C240 742 330 776 400 706V800Z' fill='%23ffd9bf' opacity='.5'/%3E%3Cpath d='M400 90C340 104 316 150 322 196M0 120C28 146 44 180 48 214M0 160C18 174 30 194 34 218M170 800C240 742 330 776 400 706M290 800C330 776 372 766 400 744' stroke='%23fff' stroke-width='1.500' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat,
+    radial-gradient(80% 26% at 0% 0%, rgb(255 224 202 / 0.85), transparent 100%),
+    radial-gradient(70% 30% at 100% 46%, rgb(255 216 190 / 0.7), transparent 100%),
+    radial-gradient(90% 24% at 60% 100%, rgb(255 214 186 / 0.7), transparent 100%),
+    #fcf6f2;
+}
+
+/* ---- Top bar ---- */
+.zl-auth__wordmark {
+  align-items: center;
+  min-height: 44px;
+  color: var(--auth-ink);
+}
+.zl-auth__wordmark-sub { color: #6b5f62; }
+.zl-shop-page--auth .zl-shop-page__back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #fff;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.72);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--auth-ink);
+}
+
+/* ---- Sign in / Create account ---- */
+.zl-auth__tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 22px;
+  padding: 4px;
+  border: 1px solid #fff;
+  border-radius: 999px;
+  background: rgb(255 228 210 / 0.75);
+}
+/* Sliding thumb behind the two labels. */
+.zl-auth__tabs::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 3px 10px rgb(150 72 32 / 0.18);
+  transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.zl-auth__tabs[data-mode='signup']::before { transform: translateX(100%); }
+.zl-auth__tabs button {
+  position: relative;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #6a4c3f;
+  cursor: pointer;
+  transition: color 0.3s;
+  -webkit-tap-highlight-color: transparent;
+}
+.zl-auth__tabs button[aria-pressed='true'] { color: var(--auth-ink); }
+.zl-auth__tabs button:focus-visible,
+.zl-auth__reveal:focus-visible { outline: 2px solid var(--auth-accent); outline-offset: -2px; }
+
+/* ---- Form card ---- */
+.zl-auth__form {
+  gap: 16px;
+  margin-top: 14px;
+  padding: clamp(18px, 5.4vw, 28px);
+  border: 1px solid #fff;
+  border-radius: 26px;
+  background: rgb(255 255 255 / 0.94);
+  box-shadow: 0 18px 40px rgb(190 105 60 / 0.14), 0 2px 6px rgb(190 105 60 / 0.06);
+}
+.zl-auth__field { gap: 7px; }
+.zl-auth__field > span {
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--auth-ink);
+}
+.zl-auth__control { position: relative; }
+.zl-auth__icon {
+  display: block;
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #8d7a72;
+  pointer-events: none;
+  transition: color 0.25s;
+}
+.zl-auth__control:focus-within .zl-auth__icon { color: var(--auth-accent); }
+.zl-auth__field .zl-input {
+  min-height: 54px;
+  border-color: #e6dad3;
+  border-radius: 16px;
+  background: #fffdfb;
+  font-size: 16px; /* stops iOS zooming in on focus */
+  color: var(--auth-ink);
+}
+.zl-auth__control .zl-input { padding-left: 46px; }
+.zl-auth__control:has(.zl-auth__reveal) .zl-input { padding-right: 54px; }
+.zl-auth__field .zl-input::placeholder { color: #8f827c; }
+.zl-auth__field .zl-input:focus {
+  border-color: var(--auth-accent);
+  box-shadow: 0 0 0 4px rgb(232 85 13 / 0.13);
+}
+/* Keep the browser's saved-login fill from turning the fields blue. */
+.zl-auth__field .zl-input:-webkit-autofill {
+  -webkit-text-fill-color: var(--auth-ink);
+  box-shadow: 0 0 0 60px #fff6ef inset;
+}
+.zl-auth__reveal {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: #6b5f62;
+  transform: translateY(-50%);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.zl-auth__row {
+  gap: 12px;
+  margin: -4px 0 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #51484b;
+}
+.zl-auth__row > label,
+.zl-auth__row > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.zl-auth__row > span { padding-block: 4px; }
+.zl-auth__row a { font-weight: 600; color: var(--auth-accent); }
+.zl-auth__row input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--auth-accent);
+}
+.zl-shop-page--auth .zl-error { margin: 0; }
+
+.zl-shop-page--auth .zl-auth__cta {
+  min-height: 54px;
+  margin: 0;
+  border: 0;
+  background: linear-gradient(100deg, #c44204, #e0520c);
+  box-shadow: 0 10px 22px rgb(207 71 6 / 0.28);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: #fff;
+}
+.zl-shop-page--auth .zl-auth__cta:hover { transform: none; }
+.zl-shop-page--auth .zl-auth__cta:active { transform: scale(0.98); }
+
+.zl-auth__divider {
+  margin: 0;
+  font-size: 0.85rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #6b5f62;
+}
+.zl-auth__divider::before,
+.zl-auth__divider::after { background: #eadfd8; }
+.zl-auth__oauth button {
+  min-height: 52px;
+  border-color: #e6dad3;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+/* The tabs do this job here. Other auth screens have no tabs, so keep it. */
+.zl-auth__tabs ~ .zl-auth__form .zl-auth__switch { display: none; }
+
+.zl-auth__hero-foot > span {
+  padding-left: 24px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23cf4706' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 8.500 3.300 3.300L13 5'/%3E%3C/svg%3E") 0 2px / 16px 16px no-repeat;
+}
+/* ---------- Desktop: copper brand panel beside the form ---------- */
+@media (min-width: 961px) {
+  .zl-shop-page--auth { padding: 14px clamp(24px, 3vw, 48px) 18px; }
+  .zl-shop-page--auth .zl-shop-page__inner {
+    display: flex;
+    flex-direction: column;
+    max-width: 1280px;
+  }
+  .zl-auth__topbar { margin-bottom: 10px; }
+
+  .zl-auth {
+    flex: none;
+    /* Two cards of the same width and height, centred on taller screens. The
+       height fits the longer form (Create account), so switching tabs never
+       resizes them. */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(16px, 1.7vw, 24px);
+    width: 100%;
+    max-width: none;
+    min-height: 612px;
+    margin: auto;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  /* The people stand on the panel's lower edge; the width keeps all three and
+     their pens in frame, with only empty backdrop cropped on the left. */
+  .zl-auth__hero {
+    justify-content: flex-start;
+    gap: 16px;
+    min-height: 0;
+    padding: 34px clamp(30px, 3vw, 42px);
+    border-radius: 32px;
+    background:
+      url('../assets/new-images/hero-cutout.webp') right bottom / min(152%, 800px) auto no-repeat,
+      radial-gradient(75% 45% at 100% 0%, rgb(214 140 108 / 0.6), transparent 100%),
+      radial-gradient(60% 50% at 0% 22%, rgb(70 28 18 / 0.5), transparent 100%),
+      linear-gradient(to right, #6e3d2f, #96593f);
+    color: #fff;
+  }
+  .zl-auth__hero::before { display: none; }
+  .zl-auth__brand {
+    font-size: 0.8rem;
+    letter-spacing: 0.16em;
+    color: #ffe1d0;
+  }
+  .zl-auth__quote {
+    font-size: clamp(2.2rem, 3.3vw, 3rem);
+    font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+    color: #fff;
+  }
+  .zl-auth__quote em { color: #ffc7a8; }
+  .zl-auth__hero-foot {
+    gap: 8px;
+    font-size: 0.95rem;
+    line-height: 1.45;
+    color: #fbe6da;
+  }
+  .zl-auth__hero-foot strong { font-weight: 600; color: #fff; }
+  .zl-auth__hero-foot > span { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23ffc7a8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 8.500 3.300 3.300L13 5'/%3E%3C/svg%3E"); }
+
+  .zl-auth__form-wrap {
+    gap: 0;
+    padding: 18px clamp(28px, 4vw, 64px);
+    border: 1px solid #fff;
+    border-radius: 32px;
+    background: rgb(255 255 255 / 0.94);
+    box-shadow: 0 18px 40px rgb(190 105 60 / 0.14), 0 2px 6px rgb(190 105 60 / 0.06);
+  }
+  .zl-auth__form-wrap > * {
+    width: 100%;
+    max-width: 480px;
+    margin-inline: auto;
+  }
+  .zl-auth__form-title {
+    font-size: 2.25rem;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    color: var(--auth-ink);
+  }
+  .zl-auth__form-title em { color: var(--auth-accent); }
+  .zl-auth__lead {
+    margin-block: 6px 0;
+    font-size: 1rem;
+    color: #51484b;
+  }
+  /* The wrap is the card here, so the form itself is flat. */
+  .zl-auth__form {
+    gap: 10px;
+    margin-top: 14px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .zl-auth__field { gap: 5px; }
+  .zl-auth__field .zl-input { min-height: 46px; padding-block: 10px; }
+  .zl-auth__tabs { margin-top: 14px; }
+  .zl-auth__tabs button { min-height: 40px; }
+  .zl-shop-page--auth .zl-auth__cta,
+  .zl-auth__oauth button { min-height: 46px; }
+  .zl-auth__tabs button:hover { color: var(--auth-accent); }
+  .zl-auth__oauth button:hover { border-color: var(--auth-accent); }
+  .zl-shop-page--auth .zl-shop-page__back:hover { color: var(--auth-accent); }
+  .zl-shop-page--auth .zl-auth__cta { transition: box-shadow 0.25s, filter 0.25s, transform 0.25s; }
+  .zl-shop-page--auth .zl-auth__cta:hover {
+    filter: brightness(1.07);
+    box-shadow: 0 14px 28px rgb(207 71 6 / 0.36);
+  }
+}
+
+/* ---------- Phones and tablets: one centred column ---------- */
+@media (max-width: 960px) {
+  .zl-shop-page--auth .zl-shop-page__inner { max-width: 480px; flex: none; }
+  .zl-auth__topbar {
+    flex-wrap: nowrap;
+    margin-bottom: clamp(20px, 4svh, 40px);
+  }
+
+  /* ---- Layout ---- */
+  .zl-auth {
+    display: block;
+    max-width: none;
+    margin: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  .zl-auth__form-wrap {
+    display: block;
+    padding: 0;
+  }
+  .zl-auth__form-title {
+    font-size: clamp(2.1rem, 10vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    text-align: center;
+    color: var(--auth-ink);
+  }
+  .zl-auth__form-title em { color: var(--auth-accent); }
+  .zl-auth__lead {
+    max-width: 32ch;
+    margin: 10px auto 0;
+    font-size: 1rem;
+    line-height: 1.45;
+    text-align: center;
+    text-wrap: balance;
+    color: #51484b;
+  }
+
+  /* ---- Assurances ---- */
+  .zl-auth__hero {
+    display: block;
+    min-height: 0;
+    padding: 22px 4px 0;
+    overflow: visible;
+    background: none;
+    color: #51484b;
+  }
+  .zl-auth__hero::before,
+  .zl-auth__brand,
+  .zl-auth__quote { display: none; }
+  .zl-auth { display: flex; flex-direction: column; }
+  .zl-auth__hero-foot {
+    width: fit-content;
+    margin-inline: auto;
+    gap: 6px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #5d5053;
+  }
+  .zl-auth__hero-foot strong { font-weight: 600; color: var(--auth-ink); }
+}
+
+/* Smallest phones: keep "Remember me" and "Forgot password?" on one line. */
+@media (max-width: 360px) {
+  .zl-auth__row { gap: 8px; font-size: 0.84rem; }
+  .zl-auth__row > label,
+  .zl-auth__row > a { white-space: nowrap; }
+}
+
+@keyframes zl-auth-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .zl-auth__form-title { animation: zl-auth-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .zl-auth__tabs { animation: zl-auth-rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.08s both; }
+  .zl-auth__form { animation: zl-auth-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.16s both; }
+  .zl-auth__field--name { animation: zl-auth-rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 }

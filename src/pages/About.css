@@ -613,7 +613,7 @@
 .zl-story__timeline::before {
   content: "";
   position: absolute;
-  left: 60px;
+  left: 6px;
   top: 12px;
   bottom: 12px;
   width: 1px;
@@ -621,16 +621,17 @@
 }
 .zl-story__step {
   display: grid;
-  grid-template-columns: 120px 1fr;
-  gap: 32px;
-  padding: 32px 0;
+  /* The rail runs left of the years, so the dots never land on a digit. */
+  grid-template-columns: 90px 1fr;
+  gap: 24px;
+  padding: 32px 0 32px 32px;
   border-bottom: 1px solid rgba(244,242,236,0.08);
   position: relative;
 }
 .zl-story__step::before {
   content: "";
   position: absolute;
-  left: 56px;
+  left: 2px;
   top: 44px;
   width: 9px;
   height: 9px;
@@ -846,9 +847,7 @@
   .zl-mission__points { gap: 24px; padding-top: 24px; }
   .zl-values__head, .zl-team__head { margin-bottom: 36px; }
   .zl-team__grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
-  .zl-story__step { grid-template-columns: 90px 1fr; gap: 20px; padding: 28px 0; }
-  .zl-story__timeline::before { left: 44px; }
-  .zl-story__step::before { left: 40px; }
+  .zl-story__step { grid-template-columns: 80px 1fr; gap: 20px; padding: 28px 0 28px 30px; }
   .zl-story__year { font-size: 1.7rem; }
   .zl-mission__badge { left: 12px; bottom: 12px; padding: 16px 18px; }
   .zl-mission__badge-num { font-size: 2rem; }

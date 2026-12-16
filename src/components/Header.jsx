@@ -545,7 +545,7 @@ function Header() {
 
           <NavLink to="/cart" className="hdr__icon-link" aria-label={`Cart, ${count} items`}>
             <ShoppingBag size={20} strokeWidth={1.7} />
-            {count > 0 && <span className="hdr__cart-count">{count}</span>}
+            <span className={`hdr__cart-count ${count > 0 ? '' : 'is-empty'}`}>{count}</span>
           </NavLink>
         </div>
       </header>

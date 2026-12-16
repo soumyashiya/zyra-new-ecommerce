@@ -87,6 +87,8 @@
 @media (max-width: 749px) {
   .topbar__item { font-size: var(--text-xs); }
   .topbar__inner { gap: var(--sp-2); }
+  /* Full tap size; the negative margin keeps the message as wide as before. */
+  .topbar__arrow { width: 44px; height: 44px; margin-inline: -6px; }
 }
 
 /* --------------------------------------------------------------------------
@@ -282,6 +284,9 @@
   font-weight: var(--font-bold);
   line-height: 1;
 }
+
+/* An empty cart shows its "0" on phones only. */
+.hdr__cart-count.is-empty { display: none; }
 
 .hdr__avatar {
   display: grid;
@@ -936,8 +941,20 @@
     padding-inline: var(--page-padding);
   }
   .hdr__icon-link {
-    width: 38px;
-    height: 38px;
+    width: 44px;
+    height: 44px;
+  }
+  .hdr__cart-count.is-empty { display: grid; }
+  .hdr__wordmark { font-size: 1.9rem; }
+  /* Phones use a four-point sparkle in place of the small mark. */
+  .hdr__wordmark sup {
+    width: 10px;
+    height: 10px;
+    margin-block-start: -1px;
+    margin-inline-start: 0;
+    font-size: 0;
+    background: currentColor;
+    clip-path: polygon(50% 0, 59% 41%, 100% 50%, 59% 59%, 50% 100%, 41% 59%, 0 50%, 41% 41%);
   }
   /* Search lives inside the catalogue on small screens — drop it from the
      bar so the three remaining targets keep a comfortable tap size. */

@@ -34,7 +34,7 @@ const absolute = (src) => (src && src.startsWith('/') ? `${SITE}${src}` : src)
 const JanoshikCard = ({ janoshik }) => (
   <div className="pd-janoshik-card">
     <div className="pd-janoshik-card__head">
-      <h3>Janoshik Third-Party Lab Analysis</h3>
+      <h3>{noBreak('Janoshik Third-Party Lab Analysis')}</h3>
       <p>Independently tested and verified by Janoshik Analytical.</p>
     </div>
 
@@ -48,7 +48,7 @@ const JanoshikCard = ({ janoshik }) => (
         <strong>{janoshik.fillVolume}</strong>
       </div>
       {janoshik.purity && (
-        <div className="pd-janoshik-stat">
+        <div className="pd-janoshik-stat pd-janoshik-stat--purity">
           <span>Purity</span>
           <strong>{janoshik.purity}</strong>
         </div>
@@ -136,6 +136,9 @@ const CoaModal = ({ open, onClose, title, janoshik }) => {
   )
 }
 
+/* Non-breaking hyphens, so names like TB-500 never split across two lines. */
+const noBreak = (text) => text.replace(/-/g, '\u2011')
+
 function ProductDetail() {
   const { id } = useParams()
   const product = getProductById(id)
@@ -145,6 +148,11 @@ function ProductDetail() {
   const [activeImg, setActiveImg] = useState(0)
   const [activeTab, setActiveTab] = useState(0)
   const [coaOpen, setCoaOpen] = useState(false)
+  const [buyBar, setBuyBar] = useState(false)
+  const [shownId, setShownId] = useState(id)
+  const trackRef = useRef(null)
+  const actionsRef = useRef(null)
+  const endRef = useRef(null)
 
   /* Every product with a Janoshik report opens on its certificate, so the
      third-party result is the first thing a visitor sees. Re-runs when the
@@ -156,6 +164,56 @@ function ProductDetail() {
     const t = setTimeout(() => setCoaOpen(true), 450)
     return () => clearTimeout(t)
   }, [id, hasCoa])
+
+  /* Related-product links reuse this component: start the next product on its
+     first photo. */
+  if (shownId !== id) {
+    setShownId(id)
+    setActiveImg(0)
+  }
+  useEffect(() => {
+    trackRef.current?.scrollTo({ left: 0, behavior: 'instant' })
+  }, [id])
+
+  /* Small screens: a buy bar is pinned to the bottom once the main Add to cart
+     has scrolled off the top, until the footer arrives. */
+  useEffect(() => {
+    const actions = actionsRef.current
+    const end = endRef.current
+    if (!actions || !end || typeof IntersectionObserver === 'undefined') return undefined
+    const passed = new Map()
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        passed.set(
+          e.target,
+          e.target === end
+            ? e.isIntersecting || e.boundingClientRect.top < 0
+            : !e.isIntersecting && e.boundingClientRect.top < 0,
+        )
+      })
+      setBuyBar(Boolean(passed.get(actions)) && !passed.get(end))
+    })
+    io.observe(actions)
+    io.observe(end)
+    return () => io.disconnect()
+  }, [id])
+
+  /* On small screens the photos are a swipeable strip and its scroll position
+     decides which is active; on desktop only the active one is shown. */
+  const showImg = (i) => {
+    const track = trackRef.current
+    if (track && track.scrollWidth > track.clientWidth + 1) {
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      track.scrollTo({ left: i * track.clientWidth, behavior: still ? 'instant' : 'smooth' })
+    } else {
+      setActiveImg(i)
+    }
+  }
+
+  const onTrackScroll = (e) => {
+    const { scrollLeft, clientWidth } = e.currentTarget
+    if (clientWidth) setActiveImg(Math.round(scrollLeft / clientWidth))
+  }
 
   /* The packshot leads, then the detail photography. Sourcing the first frame
      from `image` keeps this page showing the same artwork as the card that was
@@ -270,11 +328,22 @@ function ProductDetail() {
         <section className="pd-hero">
           <div className="pd-gallery">
             <div className="pd-gallery__main">
-              <img
-                key={activeImg}
-                src={gallery[activeImg] || product.image}
-                alt={product.title}
-              />
+              <div className="pd-gallery__track" ref={trackRef} onScroll={onTrackScroll}>
+                {gallery.map((src, i) => (
+                  <img
+                    key={src}
+                    src={src}
+                    alt={i === 0 ? product.title : `${product.title}, photo ${i + 1}`}
+                    className={activeImg === i ? 'is-active' : undefined}
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                  />
+                ))}
+              </div>
+              {gallery.length > 1 && (
+                <span className="pd-gallery__count" aria-hidden="true">
+                  {activeImg + 1} / {gallery.length}
+                </span>
+              )}
             </div>
             {gallery.length > 1 && (
               <div className="pd-gallery__thumbs" role="tablist" aria-label="Product images">
@@ -286,9 +355,9 @@ function ProductDetail() {
                     aria-selected={activeImg === i}
                     aria-label={`Show image ${i + 1}`}
                     className={`pd-gallery__thumb ${activeImg === i ? 'is-active' : ''}`}
-                    onMouseEnter={() => setActiveImg(i)}
-                    onFocus={() => setActiveImg(i)}
-                    onClick={() => setActiveImg(i)}
+                    onMouseEnter={() => showImg(i)}
+                    onFocus={() => showImg(i)}
+                    onClick={() => showImg(i)}
                   >
                     <img src={src} alt="" loading="lazy" />
                   </button>
@@ -299,7 +368,7 @@ function ProductDetail() {
 
           <div className="pd-hero__body">
             <span className="pd-eyebrow">{product.subtitle}</span>
-            <h1 className="pd-title">{product.title}</h1>
+            <h1 className="pd-title">{noBreak(product.title)}</h1>
 
             <div className="pd-rating">
               <Stars size={15} />
@@ -320,11 +389,11 @@ function ProductDetail() {
 
             <div className="pd-price">{product.price}</div>
 
-            <p className="pd-safety">
+            <p className="pd-safety pd-safety--full">
               <strong>Research Use Disclaimer:</strong> {RESEARCH_DISCLAIMER}
             </p>
 
-            <div className="pd-actions">
+            <div className="pd-actions" ref={actionsRef}>
               <div className="pd-qty" aria-label="Quantity">
                 <button
                   type="button"
@@ -428,7 +497,7 @@ function ProductDetail() {
                 </div>
                 <div className="pd-related-card__info">
                   <span className="pd-related-card__subtitle">{p.subtitle}</span>
-                  <h3 className="pd-related-card__title">{p.title}</h3>
+                  <h3 className="pd-related-card__title">{noBreak(p.title)}</h3>
                   <span className="pd-related-card__price">{p.price}</span>
                 </div>
               </Link>
@@ -436,7 +505,20 @@ function ProductDetail() {
           </div>
         </section>
       </div>
+      <div ref={endRef} />
       <SiteFooter />
+
+      {/* Small screens only. inert while hidden, so it can't be tabbed into. */}
+      <div className={`pd-buybar ${buyBar ? 'is-on' : ''}`} inert={!buyBar}>
+        <img src={product.image} alt="" />
+        <div className="pd-buybar__info">
+          <strong>{product.title}</strong>
+          <span>{product.price}{qty > 1 && ` × ${qty}`}</span>
+        </div>
+        <button type="button" className={`pd-buybar__add ${added ? 'is-added' : ''}`} onClick={handleAdd}>
+          {added ? <><Check size={17} /> Added</> : <><ShoppingBag size={17} /> Add to cart</>}
+        </button>
+      </div>
 
       {product.janoshik && (
         <CoaModal

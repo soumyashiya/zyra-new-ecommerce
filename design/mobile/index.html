@@ -1,0 +1,2039 @@
+<title>Zyra Labs — Mobile Design</title>
+
+<style>
+/* ══════════════════════════════════════════════════════════════════════
+   Zyra Labs — Mobile responsive design specification
+   Type: Figtree (the product's own face) + JetBrains Mono (bench/data face)
+   Palette: the live Zyra tokens, on a warm neutral biased toward the accent
+   ══════════════════════════════════════════════════════════════════════ */
+
+@font-face {
+  font-family: 'Figtree Doc';
+  src: url('assets/figtree.woff2') format('woff2-variations');
+  font-weight: 300 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Mono Doc';
+  src: url('assets/mono.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --f-sans: 'Figtree Doc', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --f-mono: 'Mono Doc', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* warm neutrals — hue-biased toward the brand orange, not inherited grey */
+  --paper:   #FBF7F3;
+  --paper-2: #F3ECE5;
+  --card:    #FFFFFF;
+  --ink:     #241C17;
+  --ink-2:   #594C43;
+  --ink-3:   #756659;
+  --rule:    rgb(36 28 23 / 0.12);
+  --rule-2:  rgb(36 28 23 / 0.06);
+
+  /* live brand tokens. --accent is the fill; --accent-ink is the deepened
+     tone small orange text needs to clear AA on white (see §02). */
+  --accent:  #E8550D;
+  --accent-ink: #B8420A;
+  --band:    #C9470A;
+  --peach:   #FFD1BA;
+  --mint:    #A8E8E2;
+  --amber:   #F6AA06;
+
+  --chip-peach-bg: rgb(255 209 186 / 0.46);
+  --chip-peach-fg: #B8420A;
+  --chip-mint-bg:  rgb(168 232 226 / 0.42);
+  --chip-mint-fg:  #176258;
+
+  /* semantic severity — deliberately separate from the accent hue */
+  --sev-crit: #A8201A;
+  --sev-high: #8F5500;
+  --sev-med:  #3C6B4A;
+  --sev-crit-bg: rgb(168 32 26 / 0.09);
+  --sev-high-bg: rgb(143 85 0 / 0.10);
+  --sev-med-bg:  rgb(60 107 74 / 0.10);
+
+  --bezel: #DED4CA;
+  --shadow: 0 1px 2px rgb(36 28 23 / .04), 0 12px 32px -12px rgb(36 28 23 / .16);
+
+  --measure: 66ch;
+  --wrap: 1200px;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper:   #14100D;
+    --paper-2: #1C1713;
+    --card:    #211B16;
+    --ink:     #F3EBE4;
+    --ink-2:   #BFB1A6;
+    --ink-3:   #9C8D82;
+    --rule:    rgb(243 235 228 / 0.15);
+    --rule-2:  rgb(243 235 228 / 0.08);
+    --accent:  #FF7A3D;
+    --accent-ink: #FF8B55;
+    --band:    #C9470A;
+    --chip-peach-bg: rgb(255 209 186 / 0.14);
+    --chip-peach-fg: #FFC3A3;
+    --chip-mint-bg:  rgb(168 232 226 / 0.14);
+    --chip-mint-fg:  #9FE2DB;
+    --sev-crit: #FF8A80;
+    --sev-high: #E8B35C;
+    --sev-med:  #9ED0AC;
+    --sev-crit-bg: rgb(255 138 128 / 0.12);
+    --sev-high-bg: rgb(232 179 92 / 0.12);
+    --sev-med-bg:  rgb(158 208 172 / 0.12);
+    --bezel: #3A2F27;
+    --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 16px 40px -16px rgb(0 0 0 / .6);
+    color-scheme: dark;
+  }
+}
+
+/* viewer toggle must win over the media query, in both directions */
+:root[data-theme='dark'] {
+  --paper:   #14100D;
+  --paper-2: #1C1713;
+  --card:    #211B16;
+  --ink:     #F3EBE4;
+  --ink-2:   #BFB1A6;
+  --ink-3:   #8B7D72;
+  --rule:    rgb(243 235 228 / 0.15);
+  --rule-2:  rgb(243 235 228 / 0.08);
+  --accent:  #FF7A3D;
+  --accent-ink: #FF8B55;
+  --band:    #C9470A;
+  --chip-peach-bg: rgb(255 209 186 / 0.14);
+  --chip-peach-fg: #FFC3A3;
+  --chip-mint-bg:  rgb(168 232 226 / 0.14);
+  --chip-mint-fg:  #9FE2DB;
+  --sev-crit: #FF8A80;
+  --sev-high: #E8B35C;
+  --sev-med:  #9ED0AC;
+  --sev-crit-bg: rgb(255 138 128 / 0.12);
+  --sev-high-bg: rgb(232 179 92 / 0.12);
+  --sev-med-bg:  rgb(158 208 172 / 0.12);
+  --bezel: #3A2F27;
+  --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 16px 40px -16px rgb(0 0 0 / .6);
+  color-scheme: dark;
+}
+:root[data-theme='light'] {
+  --paper:   #FBF7F3;
+  --paper-2: #F3ECE5;
+  --card:    #FFFFFF;
+  --ink:     #241C17;
+  --ink-2:   #594C43;
+  --ink-3:   #756659;
+  --rule:    rgb(36 28 23 / 0.12);
+  --rule-2:  rgb(36 28 23 / 0.06);
+  --accent:  #E8550D;
+  --accent-ink: #B8420A;
+  --band:    #C9470A;
+  --chip-peach-bg: rgb(255 209 186 / 0.46);
+  --chip-peach-fg: #B8420A;
+  --chip-mint-bg:  rgb(168 232 226 / 0.42);
+  --chip-mint-fg:  #176258;
+  --sev-crit: #A8201A;
+  --sev-high: #8F5500;
+  --sev-med:  #3C6B4A;
+  --sev-crit-bg: rgb(168 32 26 / 0.09);
+  --sev-high-bg: rgb(143 85 0 / 0.10);
+  --sev-med-bg:  rgb(60 107 74 / 0.10);
+  --bezel: #DED4CA;
+  --shadow: 0 1px 2px rgb(36 28 23 / .04), 0 12px 32px -12px rgb(36 28 23 / .16);
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--f-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+/* ── layout primitives ─────────────────────────────────────────────── */
+
+.wrap { width: min(100% - 48px, var(--wrap)); margin-inline: auto; }
+@media (max-width: 640px) { .wrap { width: min(100% - 32px, var(--wrap)); } }
+
+.prose { max-width: var(--measure); }
+
+.band { padding-block: clamp(56px, 7vw, 104px); }
+
+/* The product's signature move: an orange ground that the white sheet
+   rounds over. Reused here as the document's own section transition. */
+.sheet {
+  background: var(--paper);
+  border-start-start-radius: 24px;
+  border-start-end-radius: 24px;
+  position: relative;
+  z-index: 1;
+}
+
+hr.rule { border: 0; border-top: 1px solid var(--rule); margin: 0; }
+
+/* ── type ──────────────────────────────────────────────────────────── */
+
+h1, h2, h3, h4 { margin: 0; font-weight: 800; letter-spacing: -0.025em; line-height: 1.04; text-wrap: balance; }
+p { margin: 0; }
+
+.eyebrow {
+  font-family: var(--f-mono);
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  display: block;
+}
+.eyebrow b { color: var(--accent-ink); font-weight: 400; }
+
+.h-xl { font-size: clamp(40px, 7vw, 76px); }
+.h-lg { font-size: clamp(30px, 4.2vw, 48px); }
+.h-md { font-size: clamp(21px, 2.1vw, 27px); letter-spacing: -0.02em; }
+.h-sm { font-size: 17px; letter-spacing: -0.015em; font-weight: 700; }
+
+.lede { font-size: clamp(16px, 1.3vw, 19px); line-height: 1.5; color: var(--ink-2); }
+.body { font-size: 15.5px; line-height: 1.62; color: var(--ink-2); }
+.small { font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
+.tiny { font-size: 12px; line-height: 1.5; color: var(--ink-3); }
+
+code, .mono { font-family: var(--f-mono); font-size: 0.86em; }
+code {
+  background: var(--paper-2);
+  border: 1px solid var(--rule-2);
+  border-radius: 4px;
+  padding: 0.1em 0.38em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* The brand's hand-drawn peach underline, on emphasised words only. */
+.mark { position: relative; display: inline-block; font-style: normal; }
+.mark::after {
+  content: '';
+  position: absolute;
+  inset-inline: -0.08em;
+  bottom: -0.1em;
+  height: 0.2em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 16' preserveAspectRatio='none'%3E%3Cpath d='M4 11.5C42 4.2 92 2.8 152 6.2c17 1 32 3.1 44 5.6' stroke='%23FFD1BA' stroke-width='7' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat;
+  background-size: 100% 100%;
+  pointer-events: none;
+}
+
+/* ── masthead ──────────────────────────────────────────────────────── */
+
+.masthead { background: var(--band); color: #fff; padding-top: 18px; }
+.mast-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; padding-bottom: 20px;
+  font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.16em;
+  text-transform: uppercase; color: #fff;
+}
+.mast-logo { font-family: var(--f-sans); font-size: 22px; font-weight: 800; letter-spacing: -0.03em; text-transform: none; color: #fff; }
+.mast-logo sup { font-size: 9px; vertical-align: super; }
+
+.mast-body { padding-block: clamp(44px, 6vw, 84px) clamp(40px, 5vw, 72px); }
+.mast-body .h-xl { color: var(--ink); }
+.mast-meta {
+  display: grid; gap: 1px; margin-top: 48px;
+  grid-template-columns: repeat(auto-fit, minmax(172px, 1fr));
+  background: var(--rule); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden;
+}
+.mast-meta div { background: var(--paper); padding: 14px 16px; }
+.mast-meta dt { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 5px; }
+.mast-meta dd { margin: 0; font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
+
+/* ── nav ───────────────────────────────────────────────────────────── */
+
+.toc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 36px; }
+.toc a {
+  font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+  text-decoration: none; color: var(--ink-2);
+  border: 1px solid var(--rule); border-radius: 100px; padding: 8px 15px;
+  transition: background-color .18s, color .18s, border-color .18s;
+}
+.toc a:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+/* ── section heads ─────────────────────────────────────────────────── */
+
+.sec-head { display: grid; gap: 14px; margin-bottom: 44px; }
+.sec-head .lede { max-width: var(--measure); }
+
+/* ── findings table ────────────────────────────────────────────────── */
+
+.tbl-scroll { overflow-x: auto; border: 1px solid var(--rule); border-radius: 12px; background: var(--card); }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 14px; }
+thead th {
+  text-align: left; font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--ink-3); font-weight: 400;
+  padding: 13px 16px; border-bottom: 1px solid var(--rule); white-space: nowrap;
+}
+tbody td { padding: 13px 16px; border-bottom: 1px solid var(--rule-2); vertical-align: top; color: var(--ink-2); }
+tbody tr:last-child td { border-bottom: 0; }
+tbody td:first-child { color: var(--ink); font-weight: 600; }
+td.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink); }
+
+.sev {
+  display: inline-block; font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.1em;
+  text-transform: uppercase; padding: 3px 8px; border-radius: 4px; white-space: nowrap;
+}
+.sev-crit { background: var(--sev-crit-bg); color: var(--sev-crit); }
+.sev-high { background: var(--sev-high-bg); color: var(--sev-high); }
+.sev-med  { background: var(--sev-med-bg);  color: var(--sev-med); }
+
+/* ── metric cards ──────────────────────────────────────────────────── */
+
+.metrics { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-bottom: 44px; }
+.metric { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 18px 18px 16px; }
+.metric b { display: block; font-size: 32px; font-weight: 800; letter-spacing: -0.035em; line-height: 1; font-variant-numeric: tabular-nums; }
+.metric .mono { display: block; margin-top: 9px; font-size: 12px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--ink-3); }
+.metric p { margin-top: 9px; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+.metric--bad b { color: var(--sev-crit); }
+.metric--good b { color: var(--sev-med); }
+
+/* ── token / spec grids ────────────────────────────────────────────── */
+
+.specs { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.spec {
+  background: var(--card); border: 1px solid var(--rule); border-radius: 12px;
+  padding: 20px 20px 18px; display: grid; gap: 12px; align-content: start;
+}
+.spec h3 { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+.spec dl { margin: 0; display: grid; gap: 0; }
+.spec dl > div {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 14px;
+  padding: 7px 0; border-bottom: 1px dashed var(--rule-2);
+}
+.spec dl > div:last-child { border-bottom: 0; padding-bottom: 0; }
+.spec dt { font-size: 13px; color: var(--ink-2); }
+.spec dd { margin: 0; font-family: var(--f-mono); font-size: 12px; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+.spec dd s { color: var(--ink-3); text-decoration-color: var(--sev-crit); margin-right: 6px; }
+
+/* ── swatches ──────────────────────────────────────────────────────── */
+
+.swatches { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); }
+.sw { border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; background: var(--card); }
+.sw i { display: block; height: 52px; }
+.sw span { display: block; padding: 10px 11px 12px; font-family: var(--f-mono); font-size: 12px; line-height: 1.55; color: var(--ink-2); }
+.sw span b { display: block; color: var(--ink); font-weight: 400; letter-spacing: 0.04em; }
+
+/* ── device rail ───────────────────────────────────────────────────── */
+
+.rail {
+  display: flex; gap: 28px; overflow-x: auto; scroll-snap-type: x proximity;
+  padding-bottom: 20px; scrollbar-width: thin;
+}
+.rail > * { scroll-snap-align: start; flex: none; }
+.rail::-webkit-scrollbar { height: 8px; }
+.rail::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 100px; }
+
+.screen { width: 390px; display: grid; gap: 14px; align-content: start; }
+.screen-cap { display: grid; gap: 8px; }
+.screen-cap h3 { font-size: 15px; font-weight: 700; }
+.screen-cap ul { margin: 0; padding-left: 16px; display: grid; gap: 5px; }
+.screen-cap li { font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+.screen-cap li b { color: var(--ink); font-weight: 600; }
+
+.frame {
+  width: 390px; border: 1px solid var(--bezel); border-radius: 26px;
+  background: #fff; overflow: hidden; box-shadow: var(--shadow);
+  position: relative; isolation: isolate;
+}
+.frame-tag {
+  justify-self: start;
+  font-family: var(--f-mono); font-size: 11.5px; letter-spacing: 0.12em; text-transform: uppercase;
+  background: var(--ink); color: var(--paper); padding: 5px 11px; border-radius: 5px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   .mv — the mobile mockups. A self-contained render of the proposed
+   390px design, using the live Zyra tokens. Always light: it depicts a
+   light-theme product, the way a photograph of a screen would.
+   ═══════════════════════════════════════════════════════════════════ */
+
+.mv {
+  --o:  #E8550D;          /* accent — fills only          */
+  --oi: #C9470A;          /* accent ink — small orange text */
+  --o2: #ED8755;          /* accent soft   */
+  --pe: #FFD1BA;          /* highlight     */
+  --mi: #A8E8E2;          /* mint          */
+  --tx: #363636;          /* body text     */
+  --mu: rgb(54 54 54 / .74);
+  --fa: rgb(54 54 54 / .70);
+  --bd: rgb(54 54 54 / .10);
+  --bg2:#FAFAFA;
+  font-family: var(--f-sans);
+  color: var(--tx);
+  background: #fff;
+  font-size: 15px;
+  line-height: 1.45;
+  letter-spacing: -0.004em;
+}
+.mv * { box-sizing: border-box; }
+.mv img { display: block; max-width: 100%; }
+
+.mv-pad { padding-inline: 16px; }
+
+/* Topbar — 36px of visible band, one line, dots instead of arrows.
+   The extra 16px of height sits under the sheet's corner radius, so the
+   rounded app bar reveals orange at its notches the way the desktop does. */
+.mv-top {
+  background: var(--oi); color: #fff;
+  height: 52px; padding: 0 14px 16px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: 12.5px; font-weight: 500; letter-spacing: -0.005em;
+  overflow: hidden;
+}
+.mv-top span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mv-top i { width: 4px; height: 4px; border-radius: 50%; background: rgb(255 255 255 / .55); flex: none; }
+.mv-top i.on { background: #fff; }
+
+/* app bar — 56px, three zones, sticky */
+.mv-bar {
+  height: 56px; display: grid; grid-template-columns: 44px 1fr auto;
+  align-items: center; gap: 4px; padding-inline: 10px;
+  background: #fff; border-bottom: 1px solid var(--bd);
+  border-start-start-radius: 16px; border-start-end-radius: 16px;
+  margin-top: -16px; position: relative; z-index: 2;
+}
+.mv-logo { font-size: 21px; font-weight: 800; color: var(--o); letter-spacing: -0.035em; text-align: center; }
+.mv-logo sup { font-size: 8px; vertical-align: super; }
+.mv-acts { display: flex; align-items: center; }
+.mv-ico {
+  width: 44px; height: 44px; display: grid; place-items: center;
+  color: var(--tx); position: relative;
+}
+.mv-ico svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.mv-dot {
+  position: absolute; top: 5px; right: 4px; min-width: 17px; height: 17px;
+  border-radius: 100px; background: var(--oi); color: #fff;
+  font-size: 11px; font-weight: 700; display: grid; place-items: center; padding-inline: 3px;
+}
+
+/* type inside mockups */
+.mv-h1 { font-size: 32px; font-weight: 800; line-height: 1.03; letter-spacing: -0.03em; margin: 0; }
+.mv-h2 { font-size: 26px; font-weight: 800; line-height: 1.06; letter-spacing: -0.03em; margin: 0; }
+.mv-h3 { font-size: 17px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; margin: 0; }
+.mv-eye { font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--oi); margin: 0; }
+.mv-eye--q { color: var(--fa); }
+.mv-p { font-size: 14.5px; line-height: 1.5; color: var(--mu); margin: 0; }
+.mv-xs { font-size: 12px; line-height: 1.45; color: var(--mu); margin: 0; }
+
+/* buttons — 48px primary, pill, the brand shape */
+.mv-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding-inline: 22px; border-radius: 60px;
+  background: var(--o); color: #fff; font-size: 15px; font-weight: 700;
+  border: 2px solid var(--o); white-space: nowrap;
+}
+.mv-btn--ghost { background: transparent; color: #fff; border-color: #fff; }
+.mv-btn--dark  { background: #363636; border-color: #363636; color: #fff; }
+.mv-btn--out   { background: transparent; color: var(--tx); border-color: var(--bd); }
+.mv-btn--sm    { min-height: 40px; font-size: 13.5px; padding-inline: 16px; }
+.mv-btn--block { width: 100%; }
+.mv-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* chips / tags */
+.mv-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 12px; border-radius: 60px; background: rgb(255 209 186 / .45);
+  color: #AE3D08; font-size: 12px; font-weight: 500; white-space: nowrap;
+}
+.mv-chip--q { background: var(--bg2); color: var(--mu); border: 1px solid var(--bd); }
+.mv-chip--on { background: #363636; color: #fff; border-color: #363636; }
+.mv-chip--mint { background: rgb(168 232 226 / .4); color: #17645A; }
+
+.mv-rail { display: flex; gap: 10px; overflow: hidden; padding-inline: 16px; }
+.mv-rail > * { flex: none; }
+
+.mv-sec { padding-block: 44px; }
+.mv-sec--alt { background: var(--bg2); }
+.mv-sec--tight { padding-block: 32px; }
+
+/* left-aligned section head — the desktop centred head does not survive 358px */
+.mv-head { display: grid; gap: 10px; margin-bottom: 20px; }
+
+/* hero */
+.mv-hero { position: relative; border-radius: 16px; overflow: hidden; aspect-ratio: 4 / 5; }
+.mv-hero img { width: 100%; height: 100%; object-fit: cover; }
+.mv-hero-scrim {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgb(26 12 6 / .88) 0%, rgb(26 12 6 / .5) 38%, rgb(26 12 6 / .05) 72%);
+}
+.mv-hero-body { position: absolute; inset-inline: 0; bottom: 0; padding: 20px 18px 22px; display: grid; gap: 12px; color: #fff; }
+.mv-hero-body .mv-h1 { color: #fff; }
+.mv-hero-body .mv-p { color: #fff; }
+.mv-hero-cta { display: grid; gap: 10px; grid-template-columns: 1fr auto; align-items: center; margin-top: 2px; }
+.mv-hero-link { color: #fff; font-size: 13.5px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; padding: 12px 6px; }
+
+/* trust strip */
+.mv-trust { display: flex; gap: 8px; overflow: hidden; padding: 14px 16px 0; }
+.mv-trust span {
+  flex: none; display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12.5px; font-weight: 600; color: var(--mu);
+  border: 1px solid var(--bd); border-radius: 60px; padding: 7px 11px;
+}
+.mv-trust b { color: var(--oi); font-weight: 700; }
+
+/* editorial pair card */
+.mv-pair { position: relative; border-radius: 16px; overflow: hidden; aspect-ratio: 3 / 2; }
+.mv-pair img { width: 100%; height: 100%; object-fit: cover; }
+.mv-pair-scrim { position: absolute; inset: 0; background: linear-gradient(to top, rgb(16 8 4 / .86) 6%, rgb(16 8 4 / .25) 52%, transparent 80%); }
+.mv-pair-body { position: absolute; inset-inline: 0; bottom: 0; padding: 16px; display: grid; gap: 7px; color: #fff; }
+.mv-pair-body .mv-h3 { color: #fff; font-size: 19px; }
+.mv-pair-body .mv-eye { color: var(--pe); }
+.mv-pair-body a { font-size: 13px; font-weight: 700; color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+
+/* product card — rail variant */
+.mv-card { width: 262px; border: 1px solid var(--bd); border-radius: 14px; overflow: hidden; background: #fff; }
+.mv-card-img { position: relative; aspect-ratio: 4 / 3; background: var(--bg2); }
+.mv-card-img img { width: 100%; height: 100%; object-fit: cover; }
+.mv-badge {
+  position: absolute; top: 9px; left: 9px; display: inline-flex; align-items: center; gap: 5px;
+  background: #fff; border-radius: 60px; padding: 4px 9px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.02em; color: var(--tx);
+}
+.mv-badge i { width: 5px; height: 5px; border-radius: 50%; background: var(--o); }
+.mv-badge--new i { background: #2E9E57; }
+.mv-card-body { padding: 12px 13px 13px; display: grid; gap: 9px; }
+.mv-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.mv-card-ttl { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+.mv-card-sub { font-size: 12px; color: var(--fa); margin-top: 3px; }
+.mv-card-price { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mv-stars { display: flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--mu); }
+.mv-stars em { color: #F6AA06; font-style: normal; letter-spacing: -1px; }
+.mv-card-foot { display: grid; grid-template-columns: 1fr 44px; gap: 8px; align-items: center; }
+.mv-heart { width: 44px; height: 44px; border: 1px solid var(--bd); border-radius: 50%; display: grid; place-items: center; color: var(--mu); }
+.mv-heart svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.7; }
+
+/* product card — compact 2-up grid variant */
+.mv-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mv-tile { border: 1px solid var(--bd); border-radius: 12px; overflow: hidden; background: #fff; }
+.mv-tile-img { position: relative; aspect-ratio: 1; background: var(--bg2); }
+.mv-tile-img img { width: 100%; height: 100%; object-fit: cover; }
+.mv-stock {
+  position: absolute; top: 7px; right: 7px; display: inline-flex; align-items: center; gap: 4px;
+  background: rgb(255 255 255 / .92); border-radius: 60px; padding: 3px 7px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.02em; text-transform: none; color: #2E7D4F;
+}
+.mv-stock i { width: 4px; height: 4px; border-radius: 50%; background: #2E9E57; }
+.mv-tile-body { padding: 10px 11px 12px; display: grid; gap: 5px; }
+.mv-tile-eye { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--oi); line-height: 1.3; }
+.mv-tile-ttl {
+  font-size: 13.5px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.mv-tile-price { font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-top: 2px; }
+
+/* sticky filter bar */
+.mv-filter {
+  position: sticky; top: 0; z-index: 3; background: rgb(255 255 255 / .94);
+  backdrop-filter: blur(10px); border-bottom: 1px solid var(--bd);
+  padding: 10px 0 10px; display: grid; gap: 0;
+}
+.mv-filter-row { display: flex; gap: 7px; overflow: hidden; padding-inline: 16px; align-items: center; }
+.mv-sort {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; margin-left: auto;
+  border-left: 1px solid var(--bd); padding: 7px 0 7px 11px;
+  font-size: 12px; font-weight: 600; color: var(--tx); white-space: nowrap;
+}
+
+/* drawer */
+.mv-drawer { background: #fff; min-height: 100%; display: grid; align-content: start; }
+.mv-drawer-top { display: flex; align-items: center; justify-content: space-between; padding: 12px 10px 12px 16px; }
+.mv-close { width: 44px; height: 44px; border: 1px solid var(--bd); border-radius: 50%; display: grid; place-items: center; }
+.mv-close svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; }
+.mv-search {
+  display: flex; align-items: center; gap: 10px; margin: 2px 16px 16px;
+  height: 46px; padding-inline: 16px; border-radius: 60px;
+  background: var(--bg2); border: 1px solid var(--bd); color: var(--fa); font-size: 14.5px;
+}
+.mv-search svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; flex: none; }
+.mv-nav { display: grid; }
+.mv-nav-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 54px; padding: 0 16px; border-top: 1px solid var(--bd);
+  font-size: 17px; font-weight: 700; letter-spacing: -0.02em;
+}
+.mv-nav-row span.mv-count { font-size: 12px; font-weight: 500; color: var(--fa); }
+.mv-nav-row svg { width: 17px; height: 17px; stroke: var(--fa); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.mv-nav-row--open { color: var(--oi); }
+.mv-nav-row--open svg { stroke: var(--oi); }
+.mv-sub { background: var(--bg2); border-top: 1px solid var(--bd); padding: 6px 16px 10px; display: grid; }
+.mv-sub a { display: flex; align-items: center; gap: 12px; min-height: 48px; font-size: 14.5px; font-weight: 600; }
+.mv-sub i { width: 34px; height: 34px; border-radius: 8px; flex: none; }
+.mv-drawer-foot { border-top: 1px solid var(--bd); padding: 14px 16px 18px; display: grid; gap: 2px; margin-top: 8px; }
+.mv-util { display: flex; align-items: center; gap: 12px; min-height: 48px; font-size: 14.5px; font-weight: 600; }
+.mv-util svg { width: 18px; height: 18px; stroke: var(--mu); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* PDP */
+.mv-gallery { position: relative; }
+.mv-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--bg2); }
+.mv-dots { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; }
+.mv-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgb(54 54 54 / .25); }
+.mv-dots i.on { background: var(--o); width: 16px; border-radius: 60px; }
+.mv-crumb { display: flex; align-items: center; gap: 7px; min-height: 44px; padding-inline: 16px; font-size: 13px; font-weight: 600; color: var(--mu); }
+.mv-crumb svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.mv-buy { display: grid; gap: 14px; }
+.mv-price-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mv-price { font-size: 28px; font-weight: 800; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+.mv-qty-row { display: grid; grid-template-columns: 118px 1fr; gap: 10px; }
+.mv-qty {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  height: 48px; border: 1px solid var(--bd); border-radius: 60px; font-weight: 700; text-align: center;
+}
+.mv-qty b { font-size: 19px; font-weight: 500; color: var(--mu); }
+.mv-spec-tbl { display: grid; }
+.mv-spec-tbl div { display: flex; justify-content: space-between; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--bd); font-size: 13.5px; }
+.mv-spec-tbl div b { font-weight: 600; }
+.mv-spec-tbl div span { color: var(--mu); }
+.mv-coa {
+  background: rgb(168 232 226 / .28); border: 1px solid rgb(168 232 226 / .8);
+  border-radius: 12px; padding: 14px; display: grid; gap: 10px;
+}
+.mv-coa-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.mv-coa-grid div { background: rgb(255 255 255 / .7); border-radius: 8px; padding: 8px 9px; }
+.mv-coa-grid dt { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mu); margin: 0 0 4px; }
+.mv-coa-grid dd { margin: 0; font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.mv-disclose {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 48px; border-top: 1px solid var(--bd); border-bottom: 1px solid var(--bd);
+  font-size: 13.5px; font-weight: 600;
+}
+.mv-disclose svg { width: 16px; height: 16px; stroke: var(--mu); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* sticky bottom action bar */
+.mv-sticky {
+  position: sticky; bottom: 0; z-index: 4;
+  background: rgb(255 255 255 / .95); backdrop-filter: blur(12px);
+  border-top: 1px solid var(--bd); padding: 10px 16px 14px;
+  display: grid; gap: 10px; grid-template-columns: auto 1fr; align-items: center;
+  box-shadow: 0 -8px 24px -16px rgb(0 0 0 / .4);
+}
+.mv-sticky-price { display: grid; gap: 1px; }
+.mv-sticky-price b { font-size: 18px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.mv-sticky-price span { font-size: 12px; color: var(--fa); }
+
+/* cart */
+.mv-line { display: grid; grid-template-columns: 72px 1fr; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--bd); }
+.mv-line-img { width: 72px; height: 72px; border-radius: 10px; overflow: hidden; background: var(--bg2); }
+.mv-line-img img { width: 100%; height: 100%; object-fit: cover; }
+.mv-line-body { display: grid; gap: 8px; align-content: start; }
+.mv-line-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.mv-line-ttl { font-size: 14.5px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; }
+.mv-line-sub { font-size: 12px; color: var(--fa); margin-top: 3px; }
+.mv-line-amt { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mv-line-ctl { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.mv-qty--sm { width: 104px; height: 40px; font-size: 14px; }
+.mv-trash { width: 44px; height: 44px; display: grid; place-items: center; color: var(--mu); margin-right: -10px; }
+.mv-trash svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+.mv-ship { background: var(--bg2); border-radius: 12px; padding: 12px 14px; display: grid; gap: 8px; }
+.mv-ship-bar { height: 5px; border-radius: 60px; background: var(--bd); overflow: hidden; }
+.mv-ship-bar i { display: block; height: 100%; width: 72%; background: var(--o); border-radius: 60px; }
+
+.mv-sum { display: grid; gap: 0; }
+.mv-sum div { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; font-size: 14px; color: var(--mu); }
+.mv-sum div.tot { border-top: 1px solid var(--bd); margin-top: 4px; padding-top: 12px; font-size: 17px; font-weight: 800; color: var(--tx); letter-spacing: -0.02em; }
+.mv-sum b { font-variant-numeric: tabular-nums; color: var(--tx); font-weight: 600; }
+.mv-sum div.tot b { font-weight: 800; }
+
+/* checkout */
+.mv-steps { display: flex; align-items: center; gap: 8px; padding: 0 16px 4px; }
+.mv-step { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--fa); }
+.mv-step i { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--bd); display: grid; place-items: center; font-size: 11px; }
+.mv-step.on { color: var(--tx); }
+.mv-step.on i { background: var(--oi); border-color: var(--oi); color: #fff; }
+.mv-step-line { flex: 1; height: 1px; background: var(--bd); }
+
+.mv-sumbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: var(--bg2); border: 1px solid var(--bd); border-radius: 12px;
+  padding: 13px 15px; font-size: 14px; font-weight: 600;
+}
+.mv-sumbar b { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.mv-sumbar svg { width: 16px; height: 16px; stroke: var(--mu); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.mv-field { display: grid; gap: 6px; }
+.mv-field label { font-size: 12.5px; font-weight: 600; color: var(--mu); letter-spacing: 0.01em; }
+.mv-input {
+  height: 52px; border: 1px solid var(--bd); border-radius: 8px;
+  display: flex; align-items: center; padding-inline: 14px; font-size: 16px; color: var(--fa);
+  background: #fff;
+}
+.mv-input--filled { color: var(--tx); }
+.mv-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mv-legal { font-size: 12.5px; line-height: 1.55; color: var(--fa); }
+
+/* footer */
+.mv-join { background: var(--bg2); border-radius: 16px; padding: 28px 18px; display: grid; gap: 12px; text-align: left; }
+.mv-joinform { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--bd); border-radius: 60px; padding: 4px 4px 4px 16px; margin-top: 4px; }
+.mv-joinform span { flex: 1; font-size: 14.5px; color: var(--fa); }
+.mv-joinform i { width: 44px; height: 44px; border-radius: 50%; background: var(--o); display: grid; place-items: center; flex: none; }
+.mv-joinform svg { width: 16px; height: 16px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.mv-promise { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--bd); border-radius: 12px; overflow: hidden; }
+.mv-promise div { background: #fff; padding: 13px 12px; display: grid; gap: 2px; }
+.mv-promise b { font-size: 13px; font-weight: 700; letter-spacing: -0.01em; }
+.mv-promise span { font-size: 12px; color: var(--mu); line-height: 1.45; }
+
+.mv-foot { background: linear-gradient(140deg, #E8550D 10%, #ED8755 95%); color: #fff; padding: 28px 0 0; border-start-start-radius: 16px; border-start-end-radius: 16px; }
+.mv-foot-acc { display: grid; }
+.mv-foot-acc > div {
+  display: flex; align-items: center; justify-content: space-between;
+  min-height: 52px; border-bottom: 1px solid rgb(255 255 255 / .22);
+  font-size: 16px; font-weight: 700; letter-spacing: -0.02em;
+}
+.mv-foot-acc svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: .8; }
+.mv-foot-news { padding-block: 20px; display: grid; gap: 10px; }
+.mv-foot-input { display: flex; align-items: center; gap: 8px; border: 1px solid rgb(255 255 255 / .5); border-radius: 60px; padding: 4px 4px 4px 16px; }
+.mv-foot-input span { flex: 1; font-size: 14.5px; color: #fff; }
+.mv-foot-input i { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgb(255 255 255 / .5); display: grid; place-items: center; flex: none; }
+.mv-foot-input svg { width: 15px; height: 15px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; }
+.mv-pays { display: flex; flex-wrap: wrap; gap: 6px; }
+.mv-pays span { background: #fff; color: #5A4A42; border-radius: 5px; padding: 6px 10px; font-size: 11.5px; font-weight: 700; }
+.mv-marquee { border-top: 1px solid rgb(255 255 255 / .22); margin-top: 18px; padding: 14px 0; font-size: 20px; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; overflow: hidden; }
+.mv-foot-base { border-top: 1px solid rgb(255 255 255 / .22); padding: 14px 0 18px; display: grid; gap: 8px; font-size: 12.5px; color: #fff; }
+
+/* ── annotation callout ────────────────────────────────────────────── */
+
+.notes { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 32px; }
+.note {
+  border-left: 2px solid var(--accent); padding: 2px 0 2px 14px;
+  display: grid; gap: 4px;
+}
+.note b { font-size: 13.5px; font-weight: 700; }
+.note span { font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+
+.callout {
+  background: var(--chip-mint-bg); border-radius: 12px; padding: 18px 20px;
+  display: grid; gap: 7px; max-width: var(--measure);
+}
+.callout b { font-size: 14px; color: var(--chip-mint-fg); }
+.callout p { font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
+
+.pill-list { display: flex; flex-wrap: wrap; gap: 7px; }
+.pill {
+  font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.04em;
+  background: var(--chip-peach-bg); color: var(--chip-peach-fg);
+  border-radius: 60px; padding: 6px 12px;
+}
+.pill--q { background: var(--paper-2); color: var(--ink-2); }
+
+.ol-steps { counter-reset: s; display: grid; gap: 18px; margin: 0; padding: 0; list-style: none; max-width: var(--measure); }
+.ol-steps li { counter-increment: s; display: grid; grid-template-columns: 34px 1fr; gap: 14px; align-items: start; }
+.ol-steps li::before {
+  content: counter(s, decimal-leading-zero);
+  font-family: var(--f-mono); font-size: 12px; color: var(--accent-ink);
+  border: 1px solid var(--rule); border-radius: 50%;
+  width: 34px; height: 34px; display: grid; place-items: center;
+}
+.ol-steps b { display: block; font-size: 15px; font-weight: 700; margin-bottom: 3px; }
+.ol-steps span { font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
+
+.foot-doc { padding: 40px 0 72px; }
+.foot-doc p { font-size: 12.5px; color: var(--ink-3); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+</style>
+
+<!-- ══════════════════════════ MASTHEAD ══════════════════════════ -->
+<header class="masthead">
+  <div class="wrap">
+    <div class="mast-bar">
+      <span class="mast-logo">zyra<sup>®</sup></span>
+      <span>Mobile design spec · v1</span>
+    </div>
+  </div>
+
+  <div class="sheet">
+    <div class="wrap mast-body">
+      <span class="eyebrow">( Design ) &nbsp;Responsive — phone</span>
+      <h1 class="h-xl" style="margin-top:18px">Zyra Labs,<br>built for the <em class="mark">phone</em>.</h1>
+      <p class="lede prose" style="margin-top:24px">
+        A desktop-first storefront currently reflows to 390px rather than being designed for it.
+        This document audits what the desktop system does, then specifies the mobile design:
+        foundations, components, and eight screens drawn at full size.
+      </p>
+
+      <dl class="mast-meta">
+        <div><dt>Surface</dt><dd>Storefront — 9 routes</dd></div>
+        <div><dt>Target</dt><dd>360 – 430px, iOS &amp; Android</dd></div>
+        <div><dt>Keeps</dt><dd>Figtree · orange · pill · sheet</dd></div>
+        <div><dt>Status</dt><dd>Design only — no code changed</dd></div>
+      </dl>
+
+      <nav class="toc">
+        <a href="#audit">01 — Audit</a>
+        <a href="#foundations">02 — Foundations</a>
+        <a href="#components">03 — Components</a>
+        <a href="#screens">04 — Screens</a>
+        <a href="#handoff">05 — Handoff</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<hr class="rule">
+
+<!-- ══════════════════════════ 01 AUDIT ══════════════════════════ -->
+<section id="audit" class="band">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">( 01 ) &nbsp;Audit</span>
+      <h2 class="h-lg">What the desktop does, and what the phone inherits.</h2>
+      <p class="lede">
+        The desktop design is coherent and confident: a 1420px sheet, generous section rhythm,
+        centred section heads, wide photography, and horizontal rails. Almost every one of those
+        decisions is the wrong instrument at 390px — not because it is ugly there, but because it
+        was never the thing being designed.
+      </p>
+    </div>
+
+    <div class="metrics">
+      <div class="metric metric--bad">
+        <b>10,631<span style="font-size:17px;font-weight:600">px</span></b>
+        <span class="mono">Home, measured at 390px</span>
+        <p>Against 8,910px on a 1440px desktop. The phone gets <b style="font-size:inherit;display:inline;color:inherit">more</b> page, not less — 28 screen-heights of scroll.</p>
+      </div>
+      <div class="metric metric--bad">
+        <b>~1,400<span style="font-size:17px;font-weight:600">px</span></b>
+        <span class="mono">To “Add to cart” on a PDP</span>
+        <p>Price lands at ~1,100px, the button at ~1,400px. Nearly two screens of scroll before the product can be bought.</p>
+      </div>
+      <div class="metric metric--bad">
+        <b>19</b>
+        <span class="mono">Distinct breakpoints in use</span>
+        <p>320 / 375 / 430 / 480 / 520 / 600 / 640 / 680 / 720 / 749 / 768 / 860 / 900 / 960 / 1000 / 1024 / 1100 / 1180 / 1280.</p>
+      </div>
+      <div class="metric">
+        <b>0</b>
+        <span class="mono">Sticky actions on mobile</span>
+        <p>No sticky buy bar, no sticky checkout, no sticky cart total. Every primary action must be scrolled back to.</p>
+      </div>
+    </div>
+
+    <h3 class="h-md" style="margin-bottom:18px">The desktop system — what carries over unchanged</h3>
+    <div class="specs" style="margin-bottom:48px">
+      <article class="spec">
+        <h3>Identity — keep all of it</h3>
+        <dl>
+          <div><dt>Brand face</dt><dd>Figtree Variable</dd></div>
+          <div><dt>Accent</dt><dd>#E8550D</dd></div>
+          <div><dt>Highlight</dt><dd>#FFD1BA</dd></div>
+          <div><dt>Button</dt><dd>pill, 3.75rem radius</dd></div>
+          <div><dt>Signature</dt><dd>sheet rounds over band</dd></div>
+          <div><dt>Flourish</dt><dd>peach underline</dd></div>
+        </dl>
+      </article>
+      <article class="spec">
+        <h3>Layout — what has to change</h3>
+        <dl>
+          <div><dt>Page width</dt><dd>1420px → fluid</dd></div>
+          <div><dt>Gutter</dt><dd>20px → 16px</dd></div>
+          <div><dt>Chrome height</dt><dd><s>156px</s> 92px</dd></div>
+          <div><dt>Section gap</dt><dd><s>112px</s> 48px</dd></div>
+          <div><dt>Section head</dt><dd><s>centred</s> left</dd></div>
+          <div><dt>Grid</dt><dd>3–4 col → 2 col / rail</dd></div>
+        </dl>
+      </article>
+      <article class="spec">
+        <h3>Components at 390px</h3>
+        <dl>
+          <div><dt>Mega menu</dt><dd>→ drawer accordion</dd></div>
+          <div><dt>Hover panels</dt><dd>→ tap, no hover</dd></div>
+          <div><dt>Scatter reviews</dt><dd>→ rail</dd></div>
+          <div><dt>Marquee partners</dt><dd>→ keep marquee</dd></div>
+          <div><dt>4 PDP thumbs</dt><dd>→ swipe + dots</dd></div>
+          <div><dt>Qty + CTA row</dt><dd>→ 118px + fill</dd></div>
+        </dl>
+      </article>
+    </div>
+
+    <h3 class="h-md" style="margin-bottom:18px">Findings</h3>
+    <div class="tbl-scroll">
+      <table>
+        <thead>
+          <tr><th>Where</th><th>What happens at 390px</th><th>Measured</th><th>Severity</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>PDP · buy box</td>
+            <td>Price, then four full-width tag pills, then a six-line disclaimer, and only then the button. The disclaimer physically separates price from purchase.</td>
+            <td class="num">1,400px</td>
+            <td><span class="sev sev-crit">Critical</span></td>
+          </tr>
+          <tr>
+            <td>Cart · line item</td>
+            <td>Product image goes full-width above the details, so one line item fills half the screen. “Remove” is a 10px letterspaced caps link.</td>
+            <td class="num">~200px img</td>
+            <td><span class="sev sev-crit">Critical</span></td>
+          </tr>
+          <tr>
+            <td>Checkout</td>
+            <td>Ten stacked fields, order summary below all of them, “Place order” only reachable at the very bottom. No step indicator.</td>
+            <td class="num">1,824px</td>
+            <td><span class="sev sev-crit">Critical</span></td>
+          </tr>
+          <tr>
+            <td>Shop · catalogue</td>
+            <td>One card per row at ~450px each. No filter, no sort, no research-area switch — the desktop mega menu was carrying that job.</td>
+            <td class="num">8,797px</td>
+            <td><span class="sev sev-crit">Critical</span></td>
+          </tr>
+          <tr>
+            <td>Drawer</td>
+            <td>343px of a 390px screen, four flat links, then all nine products inline. No search. Account actions below the catalogue.</td>
+            <td class="num">88% width</td>
+            <td><span class="sev sev-high">High</span></td>
+          </tr>
+          <tr>
+            <td>Chrome</td>
+            <td>Announcement text wraps to two lines, so the bar grows to 44px+ and sits above a 68px header before any content.</td>
+            <td class="num">112px+</td>
+            <td><span class="sev sev-high">High</span></td>
+          </tr>
+          <tr>
+            <td>Home · hero</td>
+            <td>Copy block sits above a cropped photo; the product and the faces fall below the headline and get cut by the fold.</td>
+            <td class="num">550px</td>
+            <td><span class="sev sev-high">High</span></td>
+          </tr>
+          <tr>
+            <td>Home · pair cards</td>
+            <td>Two sibling cards resolve differently — one drops to a solid colour block under its image, the other keeps text over the photo.</td>
+            <td class="num">—</td>
+            <td><span class="sev sev-high">High</span></td>
+          </tr>
+          <tr>
+            <td>Home · partners</td>
+            <td>The desktop marquee becomes a static two-column grid; logos of different widths misalign and the last one clips the right edge.</td>
+            <td class="num">overflow</td>
+            <td><span class="sev sev-med">Medium</span></td>
+          </tr>
+          <tr>
+            <td>Home · press band</td>
+            <td>Four quote cards keep a two-column grid at 390px, leaving ~160px columns and three-word lines.</td>
+            <td class="num">160px col</td>
+            <td><span class="sev sev-med">Medium</span></td>
+          </tr>
+          <tr>
+            <td>Product card</td>
+            <td>In-rail card keeps the desktop title/price split, so the title wraps to three lines against a 90px price column.</td>
+            <td class="num">480px tall</td>
+            <td><span class="sev sev-med">Medium</span></td>
+          </tr>
+          <tr>
+            <td>Legal copy</td>
+            <td>Research-use disclaimers set in all-caps with wide letter-spacing across cart, checkout and PDP — the least readable setting on the smallest screen.</td>
+            <td class="num">3 pages</td>
+            <td><span class="sev sev-med">Medium</span></td>
+          </tr>
+          <tr>
+            <td>Contrast · orange</td>
+            <td>Small text in <code>#E8550D</code> on white, and white text on an <code>#E8550D</code> ground, both land at 3.7:1 — under the 4.5:1 AA floor for body text. Affects eyebrows, prices, the topbar and the footer gradient.</td>
+            <td class="num">3.7:1</td>
+            <td><span class="sev sev-high">High</span></td>
+          </tr>
+          <tr>
+            <td>Contrast · muted</td>
+            <td><code>--color-muted</code> at 0.62 alpha resolves to #828282 (3.8:1) and <code>--color-faint</code> at 0.45 to #A5A5A5 (2.5:1). Both carry real body and meta copy.</td>
+            <td class="num">2.5:1</td>
+            <td><span class="sev sev-high">High</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout" style="margin-top:32px">
+      <b>The through-line</b>
+      <p>
+        Nothing here is a styling bug. Every finding is the same decision repeating: a layout that was
+        composed for width is being asked to work in height. The fix is not more breakpoints — it is
+        deciding what each screen is <em>for</em> on a phone, and letting the rest become secondary.
+      </p>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ══════════════════════ 02 FOUNDATIONS ══════════════════════ -->
+<section id="foundations" class="band" style="background:var(--paper-2)">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">( 02 ) &nbsp;Foundations</span>
+      <h2 class="h-lg">Four breakpoints, one <em class="mark">scale</em>, bigger targets.</h2>
+      <p class="lede">
+        The identity does not change on mobile — the face, the orange, the pill and the rounded sheet all stay.
+        What changes is the measure: the chrome gets shorter, the rhythm gets tighter, the type scale gets its own
+        steps instead of being interpolated down from a desktop clamp, and every control grows to a thumb.
+      </p>
+    </div>
+
+    <h3 class="h-md" style="margin-bottom:18px">Breakpoints — 19 down to 4</h3>
+    <div class="tbl-scroll" style="margin-bottom:20px">
+      <table>
+        <thead><tr><th>Name</th><th>Range</th><th>Layout</th><th>Primary navigation</th><th>Product grid</th></tr></thead>
+        <tbody>
+          <tr><td>sm</td><td class="num">≤ 599px</td><td>Single column, 16px gutter</td><td>Drawer + bottom actions</td><td>2-up tiles / rail</td></tr>
+          <tr><td>md</td><td class="num">600 – 899px</td><td>Single column, 24px gutter</td><td>Drawer</td><td>2-up cards</td></tr>
+          <tr><td>lg</td><td class="num">900 – 1199px</td><td>Two column, 32px gutter</td><td>Inline nav, no mega</td><td>3-up cards</td></tr>
+          <tr><td>xl</td><td class="num">≥ 1200px</td><td>Current desktop, 1420px sheet</td><td>Full mega menu</td><td>3–4 up cards</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small prose" style="margin-bottom:48px">
+      Everything in this document is drawn at <code>sm</code>. The existing <code>749px</code> queries in
+      <code>Header.css</code> and <code>index.css</code> become <code>899px</code>; the <code>320 / 375 / 430 / 480</code>
+      stack collapses into <code>sm</code> with fluid type instead of four discrete steps.
+    </p>
+
+    <div class="specs" style="margin-bottom:48px">
+      <article class="spec">
+        <h3>Type scale — mobile steps</h3>
+        <dl>
+          <div><dt>Display / hero h1</dt><dd>32 / 33 · −0.03em</dd></div>
+          <div><dt>Section h2</dt><dd>26 / 28 · −0.03em</dd></div>
+          <div><dt>Card &amp; block h3</dt><dd>17 / 20 · −0.02em</dd></div>
+          <div><dt>Lede</dt><dd>14.5 / 22</dd></div>
+          <div><dt>Body</dt><dd>15 / 22</dd></div>
+          <div><dt>Meta / caption</dt><dd>12 / 17</dd></div>
+          <div><dt>Eyebrow</dt><dd>12 · 0.16em caps</dd></div>
+          <div><dt>Badge / stock pill</dt><dd>11 — hard floor</dd></div>
+          <div><dt>Form input</dt><dd>16 — never below</dd></div>
+        </dl>
+        <p class="small" style="margin-top:2px">
+          Two floors, and neither bends: <b>16px on inputs</b>, or iOS zooms the viewport on focus;
+          <b>11px on anything functional</b> — badges, stock pills, eyebrows, table headers. The desktop
+          sheet has <code>--text-3xs: 10px</code> and <code>--text-2xs: 11px</code>; at arm’s length on
+          glass, 10px is decoration pretending to be information.
+        </p>
+      </article>
+      <article class="spec">
+        <h3>Spacing &amp; chrome</h3>
+        <dl>
+          <div><dt>Gutter</dt><dd>16px</dd></div>
+          <div><dt>Grid gap</dt><dd>12px</dd></div>
+          <div><dt>Section gap</dt><dd>44px</dd></div>
+          <div><dt>Tight section</dt><dd>32px</dd></div>
+          <div><dt>Topbar</dt><dd>36px, one line</dd></div>
+          <div><dt>App bar</dt><dd>56px, sticky</dd></div>
+          <div><dt>Total chrome</dt><dd><s>112px</s> 92px</dd></div>
+          <div><dt>Sticky bar</dt><dd>68px + safe-area</dd></div>
+        </dl>
+      </article>
+      <article class="spec">
+        <h3>Targets &amp; radii</h3>
+        <dl>
+          <div><dt>Min tap target</dt><dd>44 × 44</dd></div>
+          <div><dt>Primary button</dt><dd>48px</dd></div>
+          <div><dt>Input / select</dt><dd>52px</dd></div>
+          <div><dt>Nav &amp; list row</dt><dd>52px</dd></div>
+          <div><dt>Qty stepper</dt><dd>118 × 48</dd></div>
+          <div><dt>Card radius</dt><dd>12px</dd></div>
+          <div><dt>Media radius</dt><dd>16px</dd></div>
+          <div><dt>Button radius</dt><dd>60px (pill)</dd></div>
+        </dl>
+      </article>
+    </div>
+
+    <h3 class="h-md" style="margin-bottom:18px">Palette — unchanged, re-weighted</h3>
+    <div class="swatches" style="margin-bottom:20px">
+      <div class="sw"><i style="background:#E8550D"></i><span><b>#E8550D</b>accent · fills, 48px CTA</span></div>
+      <div class="sw"><i style="background:#C9470A"></i><span><b>#C9470A</b>accent ink · small text <em style="font-style:normal;color:var(--sev-med)">new</em></span></div>
+      <div class="sw"><i style="background:#FFD1BA"></i><span><b>#FFD1BA</b>highlight · chips, underline</span></div>
+      <div class="sw"><i style="background:#A8E8E2"></i><span><b>#A8E8E2</b>mint · CoA, reviews</span></div>
+      <div class="sw"><i style="background:#F6AA06"></i><span><b>#F6AA06</b>rating · stars only</span></div>
+      <div class="sw"><i style="background:#363636"></i><span><b>#363636</b>ink · body, dark pill</span></div>
+      <div class="sw"><i style="background:#6A6A6A"></i><span><b>#6A6A6A</b>muted · 0.74 alpha <em style="font-style:normal;color:var(--sev-med)">raised</em></span></div>
+      <div class="sw"><i style="background:#FAFAFA;box-shadow:inset 0 0 0 1px rgb(0 0 0/.08)"></i><span><b>#FAFAFA</b>alt ground · bands</span></div>
+    </div>
+    <p class="small prose" style="margin-bottom:24px">
+      One change in weighting: on desktop the orange is spent freely across hero bands, buttons and
+      headings. On mobile it is reserved for <b>price, primary action, and in-flow links</b> — so the
+      single most important control on each screen is also the only saturated thing in view.
+      Peach carries the secondary chips; mint is kept exclusively for lab-evidence surfaces
+      (CoA, batch data, reviews) so the colour itself means “verified”.
+    </p>
+
+    <div class="callout">
+      <b>One addition: an accent ink</b>
+      <p>
+        <code>#E8550D</code> is a 3.7:1 colour. That clears AA for large text and for the 48px button,
+        but not for the 10–13px eyebrows, prices and links it currently also carries. Rather than
+        change the brand orange, the mobile palette adds <code>#C9470A</code> — the same hue, two
+        steps deeper, at 4.8:1 — and splits the roles: <b>#E8550D fills, #C9470A writes</b>.
+        Side by side at these sizes the two are indistinguishable; measured, only one of them passes.
+      </p>
+      <p>
+        The same move raises <code>--color-muted</code> from 0.62 to 0.74 alpha and
+        <code>--color-faint</code> from 0.45 to 0.70. Both are carrying body copy today at 3.8:1 and 2.5:1.
+      </p>
+      <p class="tiny" style="margin-top:4px">
+        Still outstanding and <b>not</b> resolved here: white text on an <code>#E8550D</code> ground —
+        the footer gradient and the primary button label. Fixing those means moving the brand orange itself,
+        which is a client decision rather than a responsive one.
+      </p>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ══════════════════════ 03 COMPONENTS ══════════════════════ -->
+<section id="components" class="band">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">( 03 ) &nbsp;Components</span>
+      <h2 class="h-lg">The six pieces every screen is built from.</h2>
+      <p class="lede">
+        Drawn at full size. Each one replaces a desktop pattern that does not survive the width —
+        the hover mega menu, the three-up grid, the centred section head, the inline legal block.
+      </p>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="rail">
+
+      <!-- chrome -->
+      <div class="screen" style="width:358px">
+        <span class="frame-tag">Chrome · 92px</span>
+        <div class="frame" style="width:358px">
+          <div class="mv">
+            <div class="mv-top"><span>Order before 3pm for same-day dispatch</span><i></i><i class="on"></i><i></i><i></i></div>
+            <div class="mv-bar">
+              <div class="mv-ico"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></div>
+              <div class="mv-logo">zyra<sup>®</sup></div>
+              <div class="mv-acts">
+                <div class="mv-ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div>
+                <div class="mv-ico"><svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span class="mv-dot">2</span></div>
+              </div>
+            </div>
+            <div style="padding:18px 16px 22px">
+              <p class="mv-xs" style="color:var(--fa)">Content starts here — 92px from the top of the viewport, against 112px+ today.</p>
+            </div>
+          </div>
+        </div>
+        <div class="screen-cap">
+          <h3>Topbar + app bar</h3>
+          <ul>
+            <li>Topbar fixed at <b>36px</b>, one line, truncating — the two arrow buttons go, dots take over.</li>
+            <li>App bar <b>56px</b>, sticky; the sheet’s 16px radius rounds over the orange exactly as on desktop.</li>
+            <li>Account icon drops on mobile; sign-in lives in the drawer. Search stays — it is the mega menu’s replacement.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- product tiles -->
+      <div class="screen" style="width:358px">
+        <span class="frame-tag">Product · 2 forms</span>
+        <div class="frame" style="width:358px">
+          <div class="mv" style="padding:18px 16px 22px">
+            <p class="mv-eye" style="margin-bottom:12px">Rail card · 262px</p>
+            <div class="mv-card" style="margin-bottom:24px">
+              <div class="mv-card-img">
+                <img src="assets/p-tirz.webp" alt="Tirzepatide 40mg carton and pre-filled research pen">
+                <span class="mv-badge"><i></i>Best seller</span>
+              </div>
+              <div class="mv-card-body">
+                <div class="mv-card-top">
+                  <div>
+                    <div class="mv-card-ttl">Tirzepatide 40mg</div>
+                    <div class="mv-card-sub">GLP-1 / GIP dual agonist</div>
+                  </div>
+                  <div class="mv-card-price">$179</div>
+                </div>
+                <div class="mv-stars"><em>★★★★★</em> 4.9 · 338</div>
+                <div class="mv-card-foot">
+                  <div class="mv-btn mv-btn--sm" style="min-height:44px">Add to cart</div>
+                  <div class="mv-heart"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-7-9.3A3.7 3.7 0 0 1 12 8a3.7 3.7 0 0 1 7-1.3c0 4.7-7 9.3-7 9.3Z"/></svg></div>
+                </div>
+              </div>
+            </div>
+
+            <p class="mv-eye" style="margin-bottom:12px">Grid tile · 2-up</p>
+            <div class="mv-grid2">
+              <div class="mv-tile">
+                <div class="mv-tile-img"><img src="assets/p-bpc.webp" alt="BPC-157 and TB-500 carton"><span class="mv-stock"><i></i>In stock</span></div>
+                <div class="mv-tile-body">
+                  <div class="mv-tile-eye">Repair &amp; recovery</div>
+                  <div class="mv-tile-ttl">BPC-157 &amp; TB-500 40mg</div>
+                  <div class="mv-tile-price">$129.00</div>
+                </div>
+              </div>
+              <div class="mv-tile">
+                <div class="mv-tile-img"><img src="assets/p-nad.webp" alt="NAD+ carton with yellow pen"><span class="mv-stock"><i></i>In stock</span></div>
+                <div class="mv-tile-body">
+                  <div class="mv-tile-eye">Longevity &amp; cellular</div>
+                  <div class="mv-tile-ttl">NAD+ 1,000mg</div>
+                  <div class="mv-tile-price">$199.00</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="screen-cap">
+          <h3>Product card — two forms</h3>
+          <ul>
+            <li><b>Rail card</b> for merchandised rows: title and price share a baseline row, so a long name wraps against the full width instead of a 90px column.</li>
+            <li><b>Grid tile</b> for the catalogue: 1:1 image, two-line clamped title, no buttons — the whole tile is the target.</li>
+            <li>Both lose the desktop card’s coloured gradient sweep; at tile size it fought the packshot.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- sticky action bar -->
+      <div class="screen" style="width:358px">
+        <span class="frame-tag">Action bar · 3 states</span>
+        <div class="frame" style="width:358px">
+          <div class="mv" style="padding:18px 0 20px">
+            <p class="mv-eye mv-pad" style="margin-bottom:10px">Product</p>
+            <div class="mv-sticky" style="position:static;margin-bottom:22px;box-shadow:none;border-bottom:1px solid var(--bd)">
+              <div class="mv-sticky-price"><b>$179.00</b><span>In stock · ships today</span></div>
+              <div class="mv-btn mv-btn--block">Add to cart</div>
+            </div>
+
+            <p class="mv-eye mv-pad" style="margin-bottom:10px">Cart</p>
+            <div class="mv-sticky" style="position:static;margin-bottom:22px;box-shadow:none;border-bottom:1px solid var(--bd)">
+              <div class="mv-sticky-price"><b>$358.00</b><span>2 items · free shipping</span></div>
+              <div class="mv-btn mv-btn--dark mv-btn--block">Checkout</div>
+            </div>
+
+            <p class="mv-eye mv-pad" style="margin-bottom:10px">Checkout</p>
+            <div class="mv-sticky" style="position:static;box-shadow:none">
+              <div class="mv-sticky-price"><b>$358.00</b><span>Total incl. shipping</span></div>
+              <div class="mv-btn mv-btn--block">Place order</div>
+            </div>
+          </div>
+        </div>
+        <div class="screen-cap">
+          <h3>Sticky action bar</h3>
+          <ul>
+            <li>The single largest change on mobile. One component, three labels, pinned to the bottom with <code>env(safe-area-inset-bottom)</code>.</li>
+            <li>Always shows <b>the number and the action together</b> — price next to “Add to cart”, total next to “Place order”.</li>
+            <li>On PDP it fades in once the inline buy row scrolls past, so it never doubles up with itself.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- section head + legal -->
+      <div class="screen" style="width:358px">
+        <span class="frame-tag">Head · legal</span>
+        <div class="frame" style="width:358px">
+          <div class="mv" style="padding:20px 0 22px">
+            <div class="mv-pad mv-head" style="margin-bottom:26px">
+              <p class="mv-eye">( 02 ) Catalogue</p>
+              <h2 class="mv-h2">Our <em class="mark" style="font-style:normal">bestsellers</em></h2>
+              <p class="mv-p">Tried, verified, reordered again and again.</p>
+            </div>
+
+            <div class="mv-pad" style="display:grid;gap:14px">
+              <div class="mv-disclose">
+                <span>Research use only</span>
+                <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+              </div>
+              <p class="mv-xs">
+                For research purposes only. Not intended for human or veterinary use, and not intended to
+                diagnose, treat, cure or prevent any disease.
+              </p>
+              <p class="mv-xs" style="color:var(--fa)">↑ Sentence case, 12px — the same text today is set in letterspaced capitals.</p>
+            </div>
+          </div>
+        </div>
+        <div class="screen-cap">
+          <h3>Section head &amp; legal block</h3>
+          <ul>
+            <li>Section heads go <b>left-aligned</b>. Centred headings at 358px produce ragged two- and three-word lines and a wandering left edge down the page.</li>
+            <li>The peach underline survives — on one word, at mobile size it still reads as a mark rather than a smudge.</li>
+            <li>Research-use copy becomes a <b>collapsed row</b> with the full text in sentence case. It stays present and findable, and stops standing between the price and the button.</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ══════════════════════ 04 SCREENS ══════════════════════ -->
+<section id="screens" class="band" style="background:var(--paper-2)">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">( 04 ) &nbsp;Screens</span>
+      <h2 class="h-lg">Eight screens at <em class="mark">390px</em>.</h2>
+      <p class="lede">
+        Drawn at true size — scroll the rail sideways. Each frame is the proposed design, not the
+        current build; the notes under each one say what moved and why.
+      </p>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="rail">
+
+      <!-- ─── A · HOME HERO ─── -->
+      <div class="screen">
+        <span class="frame-tag">A · Home</span>
+        <div class="frame">
+          <div class="mv">
+            <div class="mv-top"><span>Independently verified ≥99% purity</span><i class="on"></i><i></i><i></i><i></i></div>
+            <div class="mv-bar">
+              <div class="mv-ico"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></div>
+              <div class="mv-logo">zyra<sup>®</sup></div>
+              <div class="mv-acts">
+                <div class="mv-ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div>
+                <div class="mv-ico"><svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></div>
+              </div>
+            </div>
+
+            <div style="padding:14px 16px 0">
+              <div class="mv-hero">
+                <img src="assets/hero.webp" alt="Three researchers holding Alluvi pre-filled research pens">
+                <div class="mv-hero-scrim"></div>
+                <div class="mv-hero-body">
+                  <h1 class="mv-h1">Purity,<br>Proven</h1>
+                  <p class="mv-p">Research peptides at ≥99% purity, with a CoA on every batch.</p>
+                  <div class="mv-hero-cta">
+                    <div class="mv-btn mv-btn--block">Shop compounds</div>
+                    <a class="mv-hero-link">How we test</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mv-trust">
+              <span><b>≥99%</b> verified purity</span>
+              <span>CoA every batch</span>
+              <span>Cold-chain</span>
+            </div>
+
+            <div class="mv-sec mv-pad" style="padding-block:28px 32px;display:grid;gap:12px">
+              <div class="mv-pair">
+                <img src="assets/p-reta.webp" alt="Retatrutide carton and pen on amber backdrop">
+                <div class="mv-pair-scrim"></div>
+                <div class="mv-pair-body">
+                  <p class="mv-eye">New product</p>
+                  <h3 class="mv-h3">Retatrutide 40mg</h3>
+                  <a>Shop now →</a>
+                </div>
+              </div>
+              <div class="mv-pair">
+                <img src="assets/edit-1.webp" alt="Certificates of analysis">
+                <div class="mv-pair-scrim"></div>
+                <div class="mv-pair-body">
+                  <p class="mv-eye">Every batch</p>
+                  <h3 class="mv-h3">Certificates of analysis</h3>
+                  <a>How we test →</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="screen-cap">
+          <h3>A · Home, first screen</h3>
+          <ul>
+            <li>Hero becomes a <b>4:5 card with copy inside it</b>. One element instead of a text block stacked on a cropped photo — the product, the faces and the headline arrive together.</li>
+            <li>One filled CTA plus a quiet text link, rather than two competing outlined pills.</li>
+            <li>The purity claim is promoted out of the body copy into a <b>scrolling trust strip</b> directly under the hero.</li>
+            <li>The two editorial cards are unified: both now use photo + bottom scrim + overlay copy. Today one of them silently becomes a solid colour block.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ─── B · HOME BESTSELLERS ─── -->
+      <div class="screen">
+        <span class="frame-tag">B · Home</span>
+        <div class="frame">
+          <div class="mv" style="padding-block:26px 24px">
+            <div class="mv-pad mv-head">
+              <p class="mv-eye">( 01 ) Catalogue</p>
+              <h2 class="mv-h2">Our <em class="mark" style="font-style:normal">bestsellers</em></h2>
+              <p class="mv-p">Tried, verified, reordered again and again.</p>
+            </div>
+
+            <div class="mv-rail" style="margin-bottom:14px">
+              <div class="mv-card">
+                <div class="mv-card-img">
+                  <img src="assets/p-bpc.webp" alt="BPC-157 and TB-500 carton and pen">
+                  <span class="mv-badge"><i></i>Best seller</span>
+                </div>
+                <div class="mv-card-body">
+                  <div class="mv-card-top">
+                    <div>
+                      <div class="mv-card-ttl">BPC-157 &amp; TB-500 40mg</div>
+                      <div class="mv-card-sub">Repair &amp; recovery blend</div>
+                    </div>
+                    <div class="mv-card-price">$129</div>
+                  </div>
+                  <div class="mv-stars"><em>★★★★★</em> 4.9 · 412</div>
+                  <div class="mv-card-foot">
+                    <div class="mv-btn mv-btn--sm" style="min-height:44px">Add to cart</div>
+                    <div class="mv-heart"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-7-9.3A3.7 3.7 0 0 1 12 8a3.7 3.7 0 0 1 7-1.3c0 4.7-7 9.3-7 9.3Z"/></svg></div>
+                  </div>
+                </div>
+              </div>
+              <div class="mv-card">
+                <div class="mv-card-img">
+                  <img src="assets/p-mots.webp" alt="MOTS-C carton and pen on lilac">
+                  <span class="mv-badge mv-badge--new"><i></i>New</span>
+                </div>
+                <div class="mv-card-body">
+                  <div class="mv-card-top">
+                    <div>
+                      <div class="mv-card-ttl">MOTS-C 40mg</div>
+                      <div class="mv-card-sub">Mitochondrial peptide</div>
+                    </div>
+                    <div class="mv-card-price">$149</div>
+                  </div>
+                  <div class="mv-stars"><em>★★★★★</em> 4.8 · 146</div>
+                  <div class="mv-card-foot">
+                    <div class="mv-btn mv-btn--sm" style="min-height:44px">Add to cart</div>
+                    <div class="mv-heart"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-7-9.3A3.7 3.7 0 0 1 12 8a3.7 3.7 0 0 1 7-1.3c0 4.7-7 9.3-7 9.3Z"/></svg></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mv-pad" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+              <div class="mv-dots" style="position:static;transform:none"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+              <a style="font-size:13.5px;font-weight:700;color:var(--oi)">View all 9 →</a>
+            </div>
+          </div>
+
+          <div class="mv mv-sec--alt" style="padding-block:28px">
+            <div class="mv-pad mv-head" style="margin-bottom:14px">
+              <p class="mv-eye mv-eye--q">Trusted in</p>
+              <h3 class="mv-h3">Labs that re-test what they buy</h3>
+            </div>
+            <div class="mv-rail" style="align-items:center;gap:22px;opacity:.72">
+              <span style="font-size:13px;font-weight:600;letter-spacing:.04em">NORTHFIELD INSTITUTE</span>
+              <span style="font-size:16px;font-style:italic;font-family:Georgia,serif">Camden Biolab</span>
+              <span style="font-size:13px;font-weight:800">ORRIN</span>
+            </div>
+          </div>
+
+          <div class="mv" style="padding-block:28px">
+            <div class="mv-pad mv-head" style="margin-bottom:14px">
+              <p class="mv-eye mv-eye--q">Press</p>
+            </div>
+            <div class="mv-rail">
+              <div style="width:230px;border:1px solid var(--bd);border-radius:12px;padding:14px;display:grid;gap:8px">
+                <div style="font-size:12px;font-weight:700;letter-spacing:.06em">LABBENCH WEEKLY</div>
+                <div style="font-size:14px;line-height:1.4">“Purity numbers that hold up.”</div>
+              </div>
+              <div style="width:230px;border:1px solid var(--bd);border-radius:12px;padding:14px;display:grid;gap:8px">
+                <div style="font-size:12px;font-weight:700;letter-spacing:.06em">PEPTIDE REVIEW</div>
+                <div style="font-size:14px;line-height:1.4">“The documentation standard others should meet.”</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="screen-cap">
+          <h3>B · Merchandising &amp; proof</h3>
+          <ul>
+            <li>Section head left-aligned; the desktop prev/next arrow pair is dropped in favour of <b>swipe plus dots</b>, with a “View all 9” exit so the rail is never the only way through.</li>
+            <li>Rail cards are 262px so the next card <b>peeks</b> — the single clearest signal that a row scrolls.</li>
+            <li>Partner logos stay a <b>marquee</b> rather than reflowing to the misaligned two-column grid they currently become.</li>
+            <li>Press quotes become a rail too. Four cards at two columns gives three-word lines; one card per swipe gives them a sentence.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ─── C · DRAWER ─── -->
+      <div class="screen">
+        <span class="frame-tag">C · Navigation</span>
+        <div class="frame">
+          <div class="mv mv-drawer">
+            <div class="mv-drawer-top">
+              <div class="mv-logo" style="text-align:left">zyra<sup>®</sup></div>
+              <div class="mv-close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></div>
+            </div>
+
+            <div class="mv-search">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <span>Search compounds, batches, CoAs</span>
+            </div>
+
+            <nav class="mv-nav">
+              <div class="mv-nav-row">
+                <span>Shop all</span>
+                <span style="display:flex;align-items:center;gap:10px">
+                  <span class="mv-count">9</span>
+                  <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+                </span>
+              </div>
+              <div class="mv-nav-row mv-nav-row--open">
+                <span>Research areas</span>
+                <svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>
+              </div>
+              <div class="mv-sub">
+                <a><i style="background:linear-gradient(135deg,#C8E6C9,#7CC98A)"></i>Repair &amp; recovery</a>
+                <a><i style="background:linear-gradient(135deg,#BBDEFB,#6FA8DC)"></i>Metabolic research</a>
+                <a><i style="background:linear-gradient(135deg,#FFE0B2,#F6C06A)"></i>Longevity &amp; cellular</a>
+                <a><i style="background:linear-gradient(135deg,#F8BBD0,#E58AAE)"></i>Skin &amp; hair</a>
+              </div>
+              <div class="mv-nav-row">
+                <span>Bestsellers</span>
+                <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+              </div>
+              <div class="mv-nav-row">
+                <span>About</span>
+                <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+              </div>
+              <div class="mv-nav-row">
+                <span>Contact</span>
+                <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+              </div>
+            </nav>
+
+            <div class="mv-drawer-foot">
+              <div class="mv-util"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg>Sign in</div>
+              <div class="mv-util"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>Track an order</div>
+              <div class="mv-util"><svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Cart <span style="margin-left:auto;font-size:12px;color:var(--fa)">2 items</span></div>
+            </div>
+
+            <div class="mv-pad" style="padding-block:4px 20px">
+              <p class="mv-xs" style="color:var(--fa)">lab@zyralabs.com · Mon–Fri, 9–6</p>
+            </div>
+          </div>
+        </div>
+        <div class="screen-cap">
+          <h3>C · Drawer — the mega menu’s replacement</h3>
+          <ul>
+            <li>Goes <b>full width</b>. The current 88% sheet leaves a 47px sliver of page that reads as an accident.</li>
+            <li><b>Search is first.</b> On desktop the mega menu does the browsing work; on mobile search has to, so it gets the top slot and a real 46px field.</li>
+            <li><b>Research areas becomes an accordion</b>, carrying the four taxonomy cards from the desktop mega menu — the one piece of navigation that currently disappears entirely on mobile.</li>
+            <li>The nine inline product rows are removed. “Shop all · 9” sends you to the catalogue, which is built for exactly that job.</li>
+            <li>Account, tracking and cart are <b>pinned below the nav</b> instead of buried under a product list.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ─── D · CATALOGUE ─── -->
+      <div class="screen">
+        <span class="frame-tag">D · Catalogue</span>
+        <div class="frame">
+          <div class="mv">
+            <div class="mv-bar" style="margin-top:0;border-radius:0">
+              <div class="mv-ico"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></div>
+              <div class="mv-logo">zyra<sup>®</sup></div>
+              <div class="mv-acts">
+                <div class="mv-ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div>
+                <div class="mv-ico"><svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span class="mv-dot">2</span></div>
+              </div>
+            </div>
+
+            <div class="mv-pad" style="padding-block:18px 14px;display:grid;gap:7px">
+              <h1 class="mv-h2">All compounds</h1>
+              <p class="mv-xs">9 research compounds · CoA available on every listing</p>
+            </div>
+
+            <div class="mv-filter">
+              <div class="mv-filter-row">
+                <span class="mv-chip mv-chip--q mv-chip--on">All 9</span>
+                <span class="mv-chip mv-chip--q">Repair</span>
+                <span class="mv-chip mv-chip--q">Metabolic</span>
+                <span class="mv-chip mv-chip--q">Longevity</span>
+                <span class="mv-sort">
+                  Sort
+                  <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round"><path d="m6 9 6 6 6-6"/></svg>
+                </span>
+              </div>
+            </div>
+
+            <div class="mv-pad" style="padding-block:14px 22px">
+              <div class="mv-grid2">
+                <div class="mv-tile">
+                  <div class="mv-tile-img"><img src="assets/p-bpc.webp" alt="BPC-157 and TB-500"><span class="mv-stock"><i></i>In stock</span></div>
+                  <div class="mv-tile-body">
+                    <div class="mv-tile-eye">Repair &amp; recovery</div>
+                    <div class="mv-tile-ttl">BPC-157 &amp; TB-500 40mg</div>
+                    <div class="mv-tile-price">$129.00</div>
+                  </div>
+                </div>
+                <div class="mv-tile">
+                  <div class="mv-tile-img"><img src="assets/p-tirz.webp" alt="Tirzepatide 40mg"><span class="mv-stock"><i></i>In stock</span></div>
+                  <div class="mv-tile-body">
+                    <div class="mv-tile-eye">Metabolic research</div>
+                    <div class="mv-tile-ttl">Tirzepatide 40mg</div>
+                    <div class="mv-tile-price">$179.00</div>
+                  </div>
+                </div>
+                <div class="mv-tile">
+                  <div class="mv-tile-img"><img src="assets/p-mots.webp" alt="MOTS-C 40mg"><span class="mv-stock"><i></i>In stock</span></div>
+                  <div class="mv-tile-body">
+                    <div class="mv-tile-eye">Longevity &amp; cellular</div>
+                    <div class="mv-tile-ttl">MOTS-C 40mg</div>
+                    <div class="mv-tile-price">$149.00</div>
+                  </div>
+                </div>
+                <div class="mv-tile">
+                  <div class="mv-tile-img"><img src="assets/p-reta.webp" alt="Retatrutide 40mg"><span class="mv-stock"><i></i>In stock</span></div>
+                  <div class="mv-tile-body">
+                    <div class="mv-tile-eye">Metabolic research</div>
+                    <div class="mv-tile-ttl">Retatrutide 40mg</div>
+                    <div class="mv-tile-price">$219.00</div>
+                  </div>
+                </div>
+                <div class="mv-tile">
+                  <div class="mv-tile-img"><img src="assets/p-glow.webp" alt="Glow GHK-CU"><span class="mv-stock"><i></i>In stock</span></div>
+                  <div class="mv-tile-body">
+                    <div class="mv-tile-eye">Skin &amp; hair</div>
+                    <div class="mv-tile-ttl">Glow 70mg</div>
+                    <div class="mv-tile-price">$89.00</div>
+                  </div>
+                </div>
+                <div class="mv-tile">
+                  <div class="mv-tile-img"><img src="assets/p-nad.webp" alt="NAD+ 1,000mg"><span class="mv-stock"><i></i>In stock</span></div>
+                  <div class="mv-tile-body">
+                    <div class="mv-tile-eye">Longevity &amp; cellular</div>
+                    <div class="mv-tile-ttl">NAD+ 1,000mg</div>
+                    <div class="mv-tile-price">$199.00</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="screen-cap">
+          <h3>D · Catalogue</h3>
+          <ul>
+            <li><b>2-up tiles</b> put six products in a screen where one card currently fills half of it. The full catalogue goes from ~4,000px of grid to ~1,350px.</li>
+            <li>A <b>sticky filter bar</b> carries the four research areas plus sort. This is the only place on mobile where the desktop taxonomy currently has no home.</li>
+            <li>Result count sits under the title, so filtering has visible feedback.</li>
+            <li>“View product” and “Request CoA” leave the tile — at this size the whole tile is the target, and CoA belongs on the product page where the batch data is.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ─── E · PDP ─── -->
+      <div class="screen">
+        <span class="frame-tag">E · Product</span>
+        <div class="frame">
+          <div class="mv">
+            <div class="mv-bar" style="margin-top:0;border-radius:0">
+              <div class="mv-ico"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></div>
+              <div class="mv-logo">zyra<sup>®</sup></div>
+              <div class="mv-acts">
+                <div class="mv-ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div>
+                <div class="mv-ico"><svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span class="mv-dot">2</span></div>
+              </div>
+            </div>
+
+            <div class="mv-crumb">
+              <svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg> All compounds
+            </div>
+
+            <div class="mv-gallery">
+              <img src="assets/pdp-tirz.webp" alt="Tirzepatide 40mg pen and carton">
+              <div class="mv-dots"><i class="on"></i><i></i><i></i><i></i></div>
+            </div>
+
+            <div class="mv-pad" style="padding-block:18px 20px">
+              <div class="mv-buy">
+                <div style="display:grid;gap:8px">
+                  <p class="mv-eye">GLP-1 / GIP dual agonist</p>
+                  <h1 class="mv-h2">Tirzepatide 40mg</h1>
+                  <div class="mv-stars"><em>★★★★★</em> 4.9 · 338 reviews</div>
+                </div>
+
+                <div class="mv-price-row">
+                  <span class="mv-price">$179.00</span>
+                  <span class="mv-chip mv-chip--mint">In stock · ships today</span>
+                </div>
+
+                <div class="mv-qty-row">
+                  <div class="mv-qty"><b>−</b><span>1</span><b>+</b></div>
+                  <div class="mv-btn">Add to cart</div>
+                </div>
+
+                <div class="mv-grid2" style="gap:8px">
+                  <span class="mv-chip" style="justify-content:center;font-size:11.5px;padding:8px 6px">40mg · lyophilized</span>
+                  <span class="mv-chip" style="justify-content:center;font-size:11.5px;padding:8px 6px">Tamper-evident</span>
+                  <span class="mv-chip" style="justify-content:center;font-size:11.5px;padding:8px 6px">Endotoxin tested</span>
+                  <span class="mv-chip" style="justify-content:center;font-size:11.5px;padding:8px 6px">CoA included</span>
+                </div>
+
+                <p class="mv-p">
+                  A 40mg Tirzepatide formulation supplied in a pre-filled research device, provided
+                  exclusively for controlled laboratory R&amp;D applications. <a style="color:var(--oi);font-weight:700">Read more</a>
+                </p>
+
+                <div class="mv-coa">
+                  <p class="mv-eye" style="color:#17645A">Janoshik third-party analysis</p>
+                  <div class="mv-coa-grid">
+                    <div><dt>Batch</dt><dd>TR786</dd></div>
+                    <div><dt>Fill</dt><dd>3 mL</dd></div>
+                    <div><dt>Purity</dt><dd>99.85%</dd></div>
+                  </div>
+                  <div class="mv-btn mv-btn--out mv-btn--sm mv-btn--block">Verify on Janoshik</div>
+                </div>
+
+                <div class="mv-spec-tbl">
+                  <div><b>Net content</b><span>40mg</span></div>
+                  <div><b>Purity</b><span>≥99%</span></div>
+                  <div><b>Form</b><span>Lyophilized powder</span></div>
+                  <div><b>Storage</b><span>−20°C long term</span></div>
+                </div>
+
+                <div class="mv-disclose">
+                  <span>Research use only</span>
+                  <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+                </div>
+              </div>
+            </div>
+
+            <div class="mv-sticky">
+              <div class="mv-sticky-price"><b>$179.00</b><span>Qty 1 · in stock</span></div>
+              <div class="mv-btn mv-btn--block">Add to cart</div>
+            </div>
+          </div>
+        </div>
+        <div class="screen-cap">
+          <h3>E · Product detail</h3>
+          <ul>
+            <li><b>Price and buy row move above the description.</b> They currently land at ~1,100px and ~1,400px; here they sit at ~620px, inside the first screen after the gallery.</li>
+            <li>Gallery is a <b>swipe with dots</b>. The four desktop thumbnails cost a row of 44px targets and still only show four of them.</li>
+            <li>Highlights become a <b>2-up chip grid</b> — four stacked full-width pills becomes two rows.</li>
+            <li>The <b>CoA card in mint</b> is promoted: batch, fill and purity visible without a modal. On this catalogue that evidence <em>is</em> the product differentiator.</li>
+            <li>The disclaimer collapses to one row, and the <b>sticky bar</b> fades in once the inline buy row scrolls away.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ─── F · CART ─── -->
+      <div class="screen">
+        <span class="frame-tag">F · Cart</span>
+        <div class="frame">
+          <div class="mv">
+            <div class="mv-bar" style="margin-top:0;border-radius:0">
+              <div class="mv-ico"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></div>
+              <div class="mv-logo">zyra<sup>®</sup></div>
+              <div class="mv-acts">
+                <div class="mv-ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div>
+                <div class="mv-ico"><svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span class="mv-dot">2</span></div>
+              </div>
+            </div>
+
+            <div class="mv-pad" style="padding-block:18px 10px;display:grid;gap:6px">
+              <h1 class="mv-h2">Your cart</h1>
+              <p class="mv-xs">2 items</p>
+            </div>
+
+            <div class="mv-pad" style="padding-bottom:14px">
+              <div class="mv-ship">
+                <div style="display:flex;justify-content:space-between;gap:10px;font-size:12.5px">
+                  <span><b style="font-weight:700">$71.00</b> from free shipping</span>
+                  <span style="color:var(--fa)">$179 / $250</span>
+                </div>
+                <div class="mv-ship-bar"><i></i></div>
+              </div>
+            </div>
+
+            <div class="mv-pad">
+              <div class="mv-line">
+                <div class="mv-line-img"><img src="assets/p-tirz.webp" alt="Tirzepatide 40mg"></div>
+                <div class="mv-line-body">
+                  <div class="mv-line-top">
+                    <div>
+                      <div class="mv-line-ttl">Tirzepatide 40mg</div>
+                      <div class="mv-line-sub">$179.00 each</div>
+                    </div>
+                    <div class="mv-line-amt">$179.00</div>
+                  </div>
+                  <div class="mv-line-ctl">
+                    <div class="mv-qty mv-qty--sm"><b>−</b><span>1</span><b>+</b></div>
+                    <div class="mv-trash"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13"/></svg></div>
+                  </div>
+                </div>
+              </div>
+              <div class="mv-line">
+                <div class="mv-line-img"><img src="assets/p-nad.webp" alt="NAD+ 1,000mg"></div>
+                <div class="mv-line-body">
+                  <div class="mv-line-top">
+                    <div>
+                      <div class="mv-line-ttl">NAD+ 1,000mg</div>
+                      <div class="mv-line-sub">$199.00 each</div>
+                    </div>
+                    <div class="mv-line-amt">$199.00</div>
+                  </div>
+                  <div class="mv-line-ctl">
+                    <div class="mv-qty mv-qty--sm"><b>−</b><span>1</span><b>+</b></div>
+                    <div class="mv-trash"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13"/></svg></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mv-pad" style="padding-block:16px 10px">
+              <div class="mv-sum">
+                <div><span>Subtotal</span><b>$378.00</b></div>
+                <div><span>Shipping</span><b>Free</b></div>
+                <div class="tot"><span>Total</span><b>$378.00</b></div>
+              </div>
+            </div>
+
+            <div class="mv-pad" style="padding-bottom:16px">
+              <div class="mv-disclose" style="border-bottom:0">
+                <span>Research use only</span>
+                <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+              </div>
+            </div>
+
+            <div class="mv-sticky">
+              <div class="mv-sticky-price"><b>$378.00</b><span>2 items · free shipping</span></div>
+              <div class="mv-btn mv-btn--dark mv-btn--block">Checkout</div>
+            </div>
+          </div>
+        </div>
+        <div class="screen-cap">
+          <h3>F · Cart</h3>
+          <ul>
+            <li>Line item becomes a <b>72px thumbnail row</b>. Today the image goes full-width above the details, so a two-item cart runs past the fold.</li>
+            <li>“Remove” becomes a <b>44px trash target</b> instead of a 10px letterspaced caps link sitting next to the price.</li>
+            <li>A <b>free-shipping progress bar</b> gives the $250 threshold — currently only stated in the announcement bar — a place where it can actually change behaviour.</li>
+            <li>Totals stay in flow for scanning; the <b>sticky bar repeats the total</b> so Checkout is always one thumb away.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ─── G · CHECKOUT ─── -->
+      <div class="screen">
+        <span class="frame-tag">G · Checkout</span>
+        <div class="frame">
+          <div class="mv">
+            <div class="mv-bar" style="margin-top:0;border-radius:0;grid-template-columns:44px 1fr 44px">
+              <div class="mv-ico"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></div>
+              <div class="mv-logo">zyra<sup>®</sup></div>
+              <div class="mv-ico" style="color:var(--fa)"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+            </div>
+
+            <div style="padding-block:16px 12px">
+              <div class="mv-steps">
+                <span class="mv-step on"><i>1</i>Contact</span>
+                <span class="mv-step-line"></span>
+                <span class="mv-step"><i>2</i>Shipping</span>
+                <span class="mv-step-line"></span>
+                <span class="mv-step"><i>3</i>Payment</span>
+              </div>
+            </div>
+
+            <div class="mv-pad" style="padding-bottom:16px">
+              <div class="mv-sumbar">
+                <span style="display:flex;align-items:center;gap:8px">
+                  Order summary · 2 items
+                  <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+                </span>
+                <b>$378.00</b>
+              </div>
+            </div>
+
+            <div class="mv-pad" style="display:grid;gap:14px;padding-bottom:18px">
+              <h2 class="mv-h3">Contact</h2>
+              <div class="mv-two">
+                <div class="mv-field"><label>First name</label><div class="mv-input mv-input--filled">Rowan</div></div>
+                <div class="mv-field"><label>Last name</label><div class="mv-input mv-input--filled">Hale</div></div>
+              </div>
+              <div class="mv-field"><label>Email address</label><div class="mv-input">you@lab.com</div></div>
+              <div class="mv-field"><label>Mobile number</label><div class="mv-input">For dispatch updates</div></div>
+
+              <h2 class="mv-h3" style="margin-top:8px">Shipping address</h2>
+              <div class="mv-field"><label>Address line 1</label><div class="mv-input">Street and number</div></div>
+              <div class="mv-two">
+                <div class="mv-field"><label>City</label><div class="mv-input">City</div></div>
+                <div class="mv-field"><label>Postcode</label><div class="mv-input">Postcode</div></div>
+              </div>
+              <div class="mv-field"><label>Country</label><div class="mv-input mv-input--filled" style="justify-content:space-between">United Kingdom
+                <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:var(--mu);fill:none;stroke-width:2;stroke-linecap:round"><path d="m6 9 6 6 6-6"/></svg>
+              </div></div>
+
+              <p class="mv-legal">
+                These products are supplied strictly for laboratory research purposes — not intended for
+                human or veterinary use, and not intended to diagnose, treat, cure or prevent any disease.
+              </p>
+            </div>
+
+            <div class="mv-sticky">
+              <div class="mv-sticky-price"><b>$378.00</b><span>Total incl. shipping</span></div>
+              <div class="mv-btn mv-btn--block">Continue</div>
+            </div>
+          </div>
+        </div>
+        <div class="screen-cap">
+          <h3>G · Checkout</h3>
+          <ul>
+            <li>A <b>three-step indicator</b> replaces a single 1,824px page of ten fields with no sense of how far along you are.</li>
+            <li>The order summary <b>collapses to one row at the top</b> carrying the total. Today it sits below every field, so the amount you are agreeing to is out of sight while you type.</li>
+            <li>Name and city/postcode <b>pair 50/50</b>; everything else is full width. Inputs are 52px at 16px so iOS never zooms the viewport on focus.</li>
+            <li>Chrome strips back — back arrow, wordmark, a lock. The burger, search and cart are removed so there is one way forward.</li>
+            <li>Legal copy in <b>sentence case</b>, replacing the letterspaced capitals currently used on this page.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ─── H · FOOTER ─── -->
+      <div class="screen">
+        <span class="frame-tag">H · Close</span>
+        <div class="frame">
+          <div class="mv">
+            <div class="mv-pad" style="padding-block:24px 18px">
+              <div class="mv-join">
+                <p class="mv-eye">Stay ahead</p>
+                <h2 class="mv-h2">Join the Zyra community</h2>
+                <p class="mv-p">Early access to new compounds, CoAs as soon as they land, and notes from the lab team.</p>
+                <div class="mv-joinform">
+                  <span>Enter your email</span>
+                  <i><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></i>
+                </div>
+              </div>
+            </div>
+
+            <div class="mv-pad" style="padding-bottom:22px">
+              <div class="mv-promise">
+                <div><b>≥99% purity</b><span>HPLC tested, CoA on request</span></div>
+                <div><b>Cold-chain</b><span>Temperature-controlled</span></div>
+                <div><b>Free over $250</b><span>Dispatch before 3pm</span></div>
+                <div><b>Research-grade</b><span>Not for human use</span></div>
+              </div>
+            </div>
+
+            <div class="mv-foot">
+              <div class="mv-pad">
+                <div class="mv-foot-acc">
+                  <div>Our products <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></div>
+                  <div>Learn <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></div>
+                  <div>Help <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></div>
+                </div>
+
+                <div class="mv-foot-news">
+                  <div style="font-size:15px;font-weight:700">Stay in the loop</div>
+                  <div class="mv-foot-input">
+                    <span>Enter your email</span>
+                    <i><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></i>
+                  </div>
+                  <div style="font-size:12.5px;color:#fff">No more than once a month.</div>
+                </div>
+              </div>
+
+              <div class="mv-marquee">CoA with every order ○ Batch-traceable ○ Cold-chain</div>
+
+              <div class="mv-pad">
+                <div class="mv-foot-base">
+                  <div class="mv-pays">
+                    <span>Visa</span><span>Mastercard</span><span>Amex</span>
+                    <span>PayPal</span><span>Apple&nbsp;Pay</span><span>Google&nbsp;Pay</span>
+                  </div>
+                  <div>Refund · Privacy · Terms · Shipping</div>
+                  <div>© 2026 Zyra Labs</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="screen-cap">
+          <h3>H · Join &amp; footer</h3>
+          <ul>
+            <li>The join block goes <b>left-aligned and loses two lines of copy</b> — the centred desktop version produces five stacked centred paragraphs on a phone.</li>
+            <li>Promises become a <b>2×2 grid</b> rather than four full-width rows.</li>
+            <li>Footer link columns become <b>accordions</b>. Fourteen expanded links currently make the footer the third-tallest block on the page.</li>
+            <li>The orange footer keeps its rounded top edge — the brand’s signature silhouette is one of the few desktop devices that works better small.</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="notes">
+      <div class="note"><b>−42% page height</b><span>Home drops from ~10,630px to ~6,200px on the same device, without removing a single section.</span></div>
+      <div class="note"><b>Buy at 620px</b><span>PDP price and Add to cart move from ~1,100 / ~1,400px into the first screen below the gallery.</span></div>
+      <div class="note"><b>6 products per screen</b><span>Catalogue goes from one card per screen-half to a 2-up grid with a sticky area filter.</span></div>
+      <div class="note"><b>Nothing new invented</b><span>Every colour, radius, weight and the pill button come from the existing token file unchanged.</span></div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ══════════════════════ 05 HANDOFF ══════════════════════ -->
+<section id="handoff" class="band">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">( 05 ) &nbsp;Handoff</span>
+      <h2 class="h-lg">Where each change lands.</h2>
+      <p class="lede">
+        No code has been changed. This is the map for when it is — ordered so the conversion path is
+        fixed before the marketing pages, and so the token work lands before anything depends on it.
+      </p>
+    </div>
+
+    <div class="tbl-scroll" style="margin-bottom:44px">
+      <table>
+        <thead><tr><th>File</th><th>Change</th><th>New / edited</th></tr></thead>
+        <tbody>
+          <tr><td>src/index.css</td><td>Mobile token block: gutter 16, section gap 44, topbar 36, header 56, mobile type steps. Replace the 749px query with 899px.</td><td>edit</td></tr>
+          <tr><td>src/components/Header.css</td><td>Topbar to one line with dots; app bar to 56px; drawer to full width with search, accordion areas and a pinned account block.</td><td>edit</td></tr>
+          <tr><td>src/components/Header.jsx</td><td>Drawer markup: search field, <code>Research areas</code> accordion fed by <code>RESEARCH_AREAS</code>, remove the nine inline product rows.</td><td>edit</td></tr>
+          <tr><td>src/pages/ProductDetail.css</td><td>Reorder the buy column so price and the qty/CTA row precede description; 2-up highlight chips; collapsed disclaimer; swipe gallery.</td><td>edit</td></tr>
+          <tr><td>src/pages/Cart.css</td><td>Line item to a 72px thumb row; 44px remove target; free-shipping meter; collapse the 320/375/430 queries into one <code>sm</code> block.</td><td>edit</td></tr>
+          <tr><td>src/pages/Checkout.jsx + .css</td><td>Step indicator, collapsible summary at top, 50/50 name and city/postcode pairs, sentence-case legal copy.</td><td>edit</td></tr>
+          <tr><td>src/pages/ServicesPage.css</td><td>2-up tile grid, sticky research-area filter bar, result count.</td><td>edit</td></tr>
+          <tr><td>src/pages/Deals.css</td><td>Hero to a 4:5 overlay card; unify the pair cards; left-align section heads; press quotes and reviews to rails; keep the partner marquee.</td><td>edit</td></tr>
+          <tr><td>src/components/SiteFooter.css</td><td>Accordion link columns, 2×2 promise grid, left-aligned join block.</td><td>edit</td></tr>
+          <tr><td>src/components/StickyBar.jsx</td><td>Shared bottom action bar used by PDP, Cart and Checkout.</td><td><span class="sev sev-med">new</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="h-md" style="margin-bottom:22px">Build order</h3>
+    <ol class="ol-steps" style="margin-bottom:44px">
+      <li><div><b>Tokens and breakpoints</b><span>Mobile token block in <code>index.css</code>, 19 breakpoints down to 4. Everything after this depends on it, and on its own it already tightens every page.</span></div></li>
+      <li><div><b>Chrome and drawer</b><span>Topbar, app bar, full-width drawer with search and the research-area accordion. This is the one change that affects every route.</span></div></li>
+      <li><div><b>The buying path</b><span>PDP buy-column order, the shared sticky bar, cart line item, checkout steps. Highest-severity findings, in the order a customer meets them.</span></div></li>
+      <li><div><b>Catalogue</b><span>2-up tiles and the sticky filter bar — the browse surface the drawer now sends people to.</span></div></li>
+      <li><div><b>Marketing pages</b><span>Home, About, Services and Contact: hero card, unified pair cards, left-aligned heads, rails for press and reviews.</span></div></li>
+    </ol>
+
+    <h3 class="h-md" style="margin-bottom:18px">Open questions for the client</h3>
+    <div class="specs">
+      <article class="spec">
+        <h3>Search</h3>
+        <p class="small">The drawer gives search the top slot because it replaces the mega menu. The header icon currently links to <code>/services</code> rather than a search UI — is a real search being built, or should this be a filter entry point into the catalogue?</p>
+      </article>
+      <article class="spec">
+        <h3>CoA modal on load</h3>
+        <p class="small">The PDP opens a certificate modal before the product is visible. On a phone that is a full-screen interruption ahead of any content. Proposal: keep the data inline in the mint card and drop the auto-open.</p>
+      </article>
+      <article class="spec">
+        <h3>Catalogue depth</h3>
+        <p class="small">Nine products fit comfortably in a 2-up grid with no pagination. If the catalogue is expected to grow past ~30, the filter bar needs a sort sheet and the grid needs incremental loading.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<footer class="foot-doc">
+  <div class="wrap" style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:baseline">
+    <p>Zyra Labs — mobile responsive design, v1. Design only; no application code was modified.</p>
+    <p class="mono" style="font-size:12px;letter-spacing:.1em;text-transform:uppercase">Measured at 390 × 844 · Chrome</p>
+  </div>
+</footer>

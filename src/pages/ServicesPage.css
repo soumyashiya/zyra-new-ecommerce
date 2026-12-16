@@ -404,10 +404,10 @@
   .zl-catalog__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* ---- 768px: tablet portrait — catalogue 2→1, larger touch targets */
+/* ---- 768px: tablet portrait — larger touch targets */
 @media (max-width: 768px) {
   .zl-catalog__head { margin-bottom: 40px; }
-  .zl-catalog__grid { grid-template-columns: 1fr; gap: 20px; }
+  .zl-catalog__grid { gap: 20px; }
 
   /* Card body a touch roomier when full-width */
   .zl-pcard__body { padding: 22px 24px 20px; }
@@ -429,6 +429,7 @@
 /* ---- 600px: large phones — tighten process, faq spacing */
 @media (max-width: 600px) {
   .zl-process__head { margin-bottom: 36px; }
+  .zl-catalog__grid { grid-template-columns: minmax(0, 1fr); }
   .zl-process__grid { gap: 32px; }
   .zl-process__media { aspect-ratio: 4 / 3; }
   .zl-process__step {

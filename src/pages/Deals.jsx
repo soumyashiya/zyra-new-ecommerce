@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useCart } from '../context/cart-context'
 import { newsletterSubscribe, ApiError } from '../lib/api'
-import { FlaskConical, Layers, PackageCheck, FileCheck2, MessageCircle, Users } from 'lucide-react'
+import { Microscope, Snowflake, FlaskConical, Layers, PackageCheck, FileCheck2, MessageCircle, Users } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import Lenis from 'lenis'
 import SiteFooter from '../components/SiteFooter'
@@ -13,6 +13,7 @@ import './Deals.css'
 
 /* ---------- Home-page media ---------- */
 import heroImg from '../assets/new-images/hero.png'
+import heroCutout from '../assets/new-images/hero-cutout.webp'
 import newProductImg from '../assets/new-images/new.png'
 import weComparedImg from '../assets/new-images/we-compared.png'
 import aboutSectionImg from '../assets/new-images/about.png'
@@ -48,11 +49,26 @@ const PRODUCT_REVIEWS = {
   'tesamorelin-20': 158,
 }
 
+/* Two-tone line icons for the press cards; the .hm-press__hot part is orange. */
+const FlaskIcon = (props) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <path className="hm-press__hot" fill="currentColor" stroke="none" d="M7.600 14.200c1.500-.9 2.900-.6 4.200.2s2.900.9 4.500-.1l2 3.600c.5.900-.1 1.900-1.100 1.900H6.800c-1 0-1.600-1-1.100-1.900z" />
+    <path d="M9 2.500h6M10 2.500v6.200L4.400 18.400c-.8 1.400.2 3.100 1.800 3.100h11.600c1.600 0 2.600-1.700 1.800-3.100L14 8.700V2.500" />
+  </svg>
+)
+
+const ShieldIcon = (props) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <path d="M12 2.200c2.300 1.700 4.900 2.700 8 2.900v6.600c0 4.900-3.200 8.200-8 10.100-4.800-1.900-8-5.200-8-10.100V5.100c3.100-.2 5.700-1.200 8-2.900z" />
+    <path className="hm-press__hot" d="m8.300 12.200 2.600 2.600 4.900-5.200" />
+  </svg>
+)
+
 const PRESS = [
-  { source: 'LabBench Weekly', mark: 'didone', quote: 'Purity numbers that hold up' },
-  { source: 'Peptide Review', mark: 'heavy', quote: 'The documentation standard others should meet' },
-  { source: 'Applied Research', mark: 'serif', quote: 'Batch-to-batch consistency is exceptional' },
-  { source: 'The Synthesis', mark: 'paper', quote: 'Cold-chain handling done properly' },
+  { source: 'LabBench Weekly', mark: 'didone', quote: 'Purity numbers that hold up', Icon: FlaskIcon, to: '/about', go: 'How we test purity' },
+  { source: 'Peptide Review', mark: 'heavy', quote: 'The documentation standard others should meet', Icon: ShieldIcon, to: '/contact', go: 'Request documentation' },
+  { source: 'Applied Research', mark: 'serif', quote: 'Batch-to-batch consistency is exceptional', Icon: Microscope, to: '/about', go: 'How we test every batch' },
+  { source: 'The Synthesis', mark: 'paper', quote: 'Cold-chain handling done properly', Icon: Snowflake, to: '/shipping-policy', go: 'How we ship' },
 ]
 
 /* Partner strip — each name drawn as its own logo-style wordmark. */
@@ -116,8 +132,16 @@ const Hero = () => (
   <section className="hm-hero" id="home">
     <div className="hm-wide">
       <div className="zk-media hm-hero__card">
-        <img src={heroImg} alt="" fetchPriority="high" />
+        {/* Phones/tablets: backdrop fades into the card, people stay solid. */}
+        <picture>
+          <source media="(max-width: 900px)" srcSet={heroCutout} type="image/webp" />
+          <img src={heroImg} alt="" fetchPriority="high" />
+        </picture>
         <div className="zk-media__scrim zk-media__scrim--bottom" />
+        {/* Glass bubbles behind the copy; phones only. */}
+        <div className="hm-hero__bubbles" aria-hidden="true">
+          <span /><span /><span /><span /><span />
+        </div>
         <div className="hm-hero__body">
           <h1 className="hm-hero__title" data-rv>
             Purity, Proven
@@ -180,8 +204,20 @@ const FeaturePair = () => (
    Rated intro + press row
    ------------------------------------------------------------------------- */
 
+/* Soft waves behind the section on phones and tablets. */
+const IntroArt = () => (
+  <div className="hm-intro__art" aria-hidden="true">
+    <svg className="hm-intro__waves" viewBox="0 0 400 600" preserveAspectRatio="none" fill="none">
+      <path d="M400 206C350 214 326 238 318 262 344 300 380 270 400 240Z" fill="#ffdcc3" opacity=".5" />
+      <path d="M400 206C350 214 326 238 318 262M0 64C26 84 42 108 46 134M0 96C18 106 30 122 34 140M190 600C260 560 340 590 400 536M300 600C340 580 380 572 400 556" stroke="#fff" strokeWidth="1.500" vectorEffect="non-scaling-stroke" />
+      <path d="M190 600C260 560 340 590 400 536V600Z" fill="#ffd9bf" opacity=".45" />
+    </svg>
+  </div>
+)
+
 const Intro = () => (
   <section className="zk-section zk-section--alt zk-section--rounded-start zk-section--rounded-end hm-intro">
+    <IntroArt />
     <div className="zk-container">
       <div className="hm-intro__head">
         <Link to="/#testimonials" className="hm-intro__rating" data-rv="fade">
@@ -192,7 +228,7 @@ const Intro = () => (
           The home of <em>verified</em> research compounds
         </h2>
         <p className="zk-lede" data-rv style={{ '--reveal-delay': '80ms' }}>
-          Clean formulations, documented purity, and cold-chain delivery — engineered for
+          Clean formulations, documented purity, and cold‑chain delivery — engineered for
           structured laboratory work.
         </p>
       </div>
@@ -205,8 +241,10 @@ const Intro = () => (
             data-rv
             style={{ '--reveal-delay': `${i * 70}ms` }}
           >
+            <span className="hm-press__icon" aria-hidden="true"><p.Icon strokeWidth={1.9} /></span>
             <span className={`hm-press__source hm-press__source--${p.mark}`}>{p.source}</span>
             <p className="hm-press__quote">&ldquo;{p.quote}&rdquo;</p>
+            <Link to={p.to} className="hm-press__go" aria-label={p.go}><ArrowRight size={17} /></Link>
           </li>
         ))}
       </ul>
