@@ -868,6 +868,25 @@ ul, ol {
   }
 }
 
+/* Round heart / remove button laid over product photos. */
+.wish-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.94);
+  color: #3a4252;
+  box-shadow: 0 4px 14px rgb(60 30 15 / 0.16);
+  cursor: pointer;
+  transition: transform var(--ease-fast), color var(--ease-fast);
+}
+.wish-btn:hover { transform: scale(1.06); }
+.wish-btn:active { transform: scale(0.94); }
+.wish-btn.is-liked { color: #e5484d; }
+.wish-btn:focus-visible { outline: 2px solid #cf4706; outline-offset: 2px; }
+
 /* ==========================================================================
    Phone type scale
    One set of sizes for every page. Headings grow with the screen from the

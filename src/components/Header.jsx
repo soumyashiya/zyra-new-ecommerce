@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
-  ShoppingBag, Menu, X, User, LogOut, PackageSearch, Truck, Search, ChevronDown,
+  ShoppingBag, Heart, Menu, X, User, LogOut, PackageSearch, Truck, Search, ChevronDown,
   ArrowLeft, ArrowRight,
 } from 'lucide-react'
 import { useCart } from '../context/cart-context'
+import { useWishlist } from '../context/wishlist-context'
 import { useAuth } from '../context/auth-context'
 import { products } from '../pages/dealsProducts'
 import { ChevronLeft, ChevronRight } from './ui'
@@ -132,6 +133,7 @@ function AnnouncementBar() {
 
 function Header() {
   const { count } = useCart()
+  const { count: savedCount } = useWishlist()
   const { user, logout } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
@@ -526,6 +528,10 @@ function Header() {
                   onClick={() => setAcctOpen(false)}>
                   <Truck size={16} /> <span>Track order</span>
                 </NavLink>
+                <NavLink to="/wishlist" className="hdr__acct-item" role="menuitem"
+                  onClick={() => setAcctOpen(false)}>
+                  <Heart size={16} /> <span>Wishlist {savedCount > 0 ? `(${savedCount})` : ''}</span>
+                </NavLink>
                 <NavLink to="/cart" className="hdr__acct-item" role="menuitem"
                   onClick={() => setAcctOpen(false)}>
                   <ShoppingBag size={16} /> <span>My cart {count > 0 ? `(${count})` : ''}</span>
@@ -542,6 +548,11 @@ function Header() {
               <User size={20} strokeWidth={1.7} />
             </NavLink>
           )}
+
+          <NavLink to="/wishlist" className="hdr__icon-link" aria-label={`Wishlist, ${savedCount} items`}>
+            <Heart size={20} strokeWidth={1.7} />
+            {savedCount > 0 && <span className="hdr__cart-count">{savedCount}</span>}
+          </NavLink>
 
           <NavLink to="/cart" className="hdr__icon-link" aria-label={`Cart, ${count} items`}>
             <ShoppingBag size={20} strokeWidth={1.7} />
@@ -637,6 +648,9 @@ function Header() {
               </NavLink>
             </>
           )}
+          <NavLink to="/wishlist" className="hdr__drawer-util" onClick={() => setMenuOpen(false)}>
+            <Heart size={18} /> Wishlist {savedCount > 0 ? `(${savedCount})` : ''}
+          </NavLink>
           <NavLink to="/cart" className="hdr__drawer-util" onClick={() => setMenuOpen(false)}>
             <ShoppingBag size={18} /> Cart {count > 0 ? `(${count})` : ''}
           </NavLink>

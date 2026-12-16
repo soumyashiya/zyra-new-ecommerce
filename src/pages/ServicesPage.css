@@ -164,6 +164,8 @@
   border-color: rgba(14,14,14,0.28);
   box-shadow: 0 40px 80px -40px rgba(14,14,14,0.25);
 }
+.zl-pcard__photo { position: relative; }
+.zl-pcard__photo .wish-btn { position: absolute; right: 12px; bottom: 12px; }
 .zl-pcard__media {
   position: relative;
   display: block;

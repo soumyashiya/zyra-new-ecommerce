@@ -211,6 +211,7 @@ function SiteFooter() {
                 <ul>
                   <li><NavLink to="/signin">My account</NavLink></li>
                   <li><NavLink to="/orders">My orders</NavLink></li>
+                  <li><NavLink to="/wishlist">Wishlist</NavLink></li>
                   <li><NavLink to="/track-order">Track order</NavLink></li>
                   <li><NavLink to="/contact">Contact us</NavLink></li>
                   <li><NavLink to="/refund-policy">Returns</NavLink></li>

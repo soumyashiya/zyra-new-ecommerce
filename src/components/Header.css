@@ -957,6 +957,7 @@
     clip-path: polygon(50% 0, 59% 41%, 100% 50%, 59% 59%, 50% 100%, 41% 59%, 0 50%, 41% 41%);
   }
   /* Search lives inside the catalogue on small screens — drop it from the
-     bar so the three remaining targets keep a comfortable tap size. */
+     bar so the remaining targets keep a comfortable tap size. */
+  .hdr__actions { gap: 0; margin-inline-end: -6px; }
   .hdr__actions > .hdr__icon-link:first-child { display: none; }
 }

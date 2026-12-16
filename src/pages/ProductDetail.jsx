@@ -5,6 +5,7 @@ import { products, getProductById } from './dealsProducts'
 import { useCart } from '../context/cart-context'
 import SiteFooter from '../components/SiteFooter'
 import Seo from '../components/Seo'
+import WishlistButton from '../components/WishlistButton'
 import { Stars } from '../components/ui'
 import './ProductDetail.css'
 
@@ -339,6 +340,7 @@ function ProductDetail() {
                   />
                 ))}
               </div>
+              <WishlistButton product={product} />
               {gallery.length > 1 && (
                 <span className="pd-gallery__count" aria-hidden="true">
                   {activeImg + 1} / {gallery.length}

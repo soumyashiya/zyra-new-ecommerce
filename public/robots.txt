@@ -4,6 +4,7 @@ Allow: /
 
 # Keep transactional / account routes out of the index
 Disallow: /cart
+Disallow: /wishlist
 Disallow: /checkout
 Disallow: /order-confirmation
 Disallow: /orders

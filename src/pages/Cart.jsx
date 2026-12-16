@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { Minus, Plus, ShoppingCart } from 'lucide-react'
 import { useCart, priceToNumber } from '../context/cart-context'
+import SiteFooter from '../components/SiteFooter'
 import './Cart.css'
 
 const fmt = (n) => `$${n.toFixed(2)}`
@@ -119,6 +120,7 @@ function Cart() {
           </div>
         )}
       </div>
+      <SiteFooter />
     </div>
   )
 }

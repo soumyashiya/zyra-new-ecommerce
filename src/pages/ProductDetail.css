@@ -73,6 +73,8 @@
   overflow: hidden;
 }
 
+.pd-gallery__main { position: relative; }
+.pd-gallery__main .wish-btn { position: absolute; top: 14px; right: 14px; }
 .pd-gallery__track { height: 100%; }
 .pd-gallery__track img:not(.is-active) { display: none; }
 .pd-gallery__count,

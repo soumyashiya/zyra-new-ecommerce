@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import Lenis from 'lenis'
 import SiteFooter from '../components/SiteFooter'
 import Seo from '../components/Seo'
+import WishlistButton from '../components/WishlistButton'
 /* The page builds on the shared .zl-page tokens, buttons, reveal, banner and
    CTA band in About.css. Import it directly: relying on another page having
    loaded it first left this page unstyled on a direct visit. */
@@ -129,16 +130,19 @@ const Catalogue = () => {
           data-reveal
           style={{ '--reveal-delay': `${i * 90}ms` }}
         >
-          <Link
-            to={`/product/${it.id}`}
-            className={`zl-pcard__media${it.bg ? ' zl-pcard__media--tint' : ''}`}
-            aria-label={`Open ${it.title}`}
-            style={it.bg ? { background: it.bg } : undefined}
-          >
-            <img src={it.image} alt={it.title} loading="lazy" />
-            <span className="zl-pcard__badge">/{String(i + 1).padStart(2, '0')}</span>
-            <span className="zl-pcard__wl" aria-hidden="true">In stock</span>
-          </Link>
+          <div className="zl-pcard__photo">
+            <Link
+              to={`/product/${it.id}`}
+              className={`zl-pcard__media${it.bg ? ' zl-pcard__media--tint' : ''}`}
+              aria-label={`Open ${it.title}`}
+              style={it.bg ? { background: it.bg } : undefined}
+            >
+              <img src={it.image} alt={it.title} loading="lazy" />
+              <span className="zl-pcard__badge">/{String(i + 1).padStart(2, '0')}</span>
+              <span className="zl-pcard__wl" aria-hidden="true">In stock</span>
+            </Link>
+            <WishlistButton product={it} />
+          </div>
           <div className="zl-pcard__body">
             <div className="zl-pcard__row">
               <span className="zl-pcard__kicker">{it.subtitle}</span>

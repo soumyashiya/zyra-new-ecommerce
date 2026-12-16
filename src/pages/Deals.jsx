@@ -6,6 +6,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import Lenis from 'lenis'
 import SiteFooter from '../components/SiteFooter'
 import Seo from '../components/Seo'
+import WishlistButton from '../components/WishlistButton'
 import { Btn, Stars, SectionHead, RailNav, ArrowRight } from '../components/ui'
 import { useRail, useReveal } from '../lib/ui-hooks'
 import { products as catalogProducts } from './dealsProducts'
@@ -261,18 +262,11 @@ const Intro = () => (
 const accentStyle = (a) =>
   a ? { '--pc-a1': a[0], '--pc-a2': a[1], '--pc-glow': a[2] } : undefined
 
-const HeartIcon =({ filled }) => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z" />
-  </svg>
-)
-
 /* Photo on top, white panel with a curved top edge overlapping it, then
    title | price, rating, and an orange Add to Cart pill beside a wishlist button. */
 const ProductCard = ({ p }) => {
   const { addToCart } = useCart()
   const [added, setAdded] = useState(false)
-  const [liked, setLiked] = useState(false)
 
   const handleAdd = () => {
     addToCart({ id: p.id, name: p.title, price: p.price, image: p.image, qty: 1 })
@@ -317,15 +311,7 @@ const ProductCard = ({ p }) => {
             {added ? 'Added ✓' : 'Add to Cart'}
             {!added && <ArrowRight size={18} />}
           </button>
-          <button
-            type="button"
-            className={`hm-product__like${liked ? ' is-liked' : ''}`}
-            onClick={() => setLiked((v) => !v)}
-            aria-pressed={liked}
-            aria-label={`Save ${p.title} to wishlist`}
-          >
-            <HeartIcon filled={liked} />
-          </button>
+          <WishlistButton product={p} className="hm-product__like" />
         </div>
       </div>
     </article>
