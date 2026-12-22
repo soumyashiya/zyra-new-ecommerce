@@ -47,6 +47,10 @@
   --font-body: 'Figtree Variable', 'Figtree', -apple-system, BlinkMacSystemFont,
     'Segoe UI', Roboto, sans-serif;
   --font-heading: var(--font-body);
+  /* Editorial display serif — pull quotes and statement lines only, never
+     body copy. Mono carries technical labels (credits, references). */
+  --font-display: 'Instrument Serif', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --font-normal: 400;
   --font-medium: 500;
@@ -692,22 +696,128 @@ ul, ol {
    Scroll reveal — opt in with [data-rv]; the observer adds .is-rv.
    ========================================================================== */
 
+:root {
+  --rv-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --rv-dur: 0.95s;
+  --rv-dist: 32px;
+  --rv-blur: 8px;
+}
+
+@media (max-width: 749px) {
+  :root { --rv-dur: 0.7s; --rv-dist: 18px; --rv-blur: 4px; }
+}
+
 [data-rv] {
   opacity: 0;
-  transform: translateY(26px);
-  transition: opacity var(--ease-smooth), transform var(--ease-smooth);
+  transform: translate3d(0, var(--rv-dist), 0);
+  filter: blur(var(--rv-blur));
+  transition:
+    opacity var(--rv-dur) var(--rv-ease),
+    transform var(--rv-dur) var(--rv-ease),
+    filter calc(var(--rv-dur) * 0.8) var(--rv-ease);
   transition-delay: var(--reveal-delay, 0ms);
-  will-change: opacity, transform;
+  will-change: opacity, transform, filter;
 }
 
 [data-rv].is-rv {
   opacity: 1;
   transform: none;
+  filter: none;
 }
 
 [data-rv='fade'] { transform: none; }
-[data-rv='scale'] { transform: scale(0.96); }
-[data-rv='scale'].is-rv { transform: none; }
+[data-rv='scale'] { transform: scale(0.94); }
+[data-rv='left'] { transform: translate3d(calc(var(--rv-dist) * -1), 0, 0); }
+[data-rv='right'] { transform: translate3d(var(--rv-dist), 0, 0); }
+[data-rv='clip'] {
+  filter: none;
+  transform: none;
+  clip-path: inset(12% 6% 12% 6% round var(--radius-block, 20px));
+  transition:
+    opacity var(--rv-dur) var(--rv-ease),
+    clip-path calc(var(--rv-dur) * 1.2) var(--rv-ease);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+[data-rv='clip'].is-rv { clip-path: inset(0 0 0 0 round 0); }
+[data-rv].is-rv { will-change: auto; }
+[data-rv].rv-done { transition-delay: 0ms; }
+
+/* About / Services / Contact use [data-reveal]: the hook adds .zl-reveal-pre
+   below the fold, then swaps it for .zl-reveal-in while the element animates. */
+.zl-reveal-pre {
+  opacity: 0;
+  transform: translate3d(0, var(--rv-dist), 0);
+  filter: blur(var(--rv-blur));
+}
+.zl-reveal-in {
+  transition:
+    opacity var(--rv-dur) var(--rv-ease),
+    transform var(--rv-dur) var(--rv-ease),
+    filter calc(var(--rv-dur) * 0.8) var(--rv-ease) !important;
+  transition-delay: var(--reveal-delay, 0ms) !important;
+}
+
+/* Page-to-page, like the reseller modal: the old page eases out and softens,
+   then the new one rises into focus. `backwards` fill on the way in leaves no
+   transform behind, so fixed and pinned elements inside pages still work. */
+.route-view { animation: route-in 0.95s cubic-bezier(0.25, 0.8, 0.25, 1) backwards; }
+.route-view.is-leaving {
+  animation: route-out 0.34s cubic-bezier(0.4, 0, 0.6, 1) both;
+  pointer-events: none;
+}
+@keyframes route-in {
+  from { opacity: 0; transform: translate3d(0, 26px, 0) scale(0.985); filter: blur(8px); }
+  55% { filter: blur(0); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes route-out {
+  to { opacity: 0; transform: translate3d(0, -10px, 0) scale(0.992); filter: blur(6px); }
+}
+@media (max-width: 749px) {
+  .route-view { animation-duration: 0.75s; }
+  @keyframes route-in {
+    from { opacity: 0; transform: translate3d(0, 18px, 0); filter: blur(5px); }
+    55% { filter: blur(0); }
+    to { opacity: 1; transform: none; filter: none; }
+  }
+}
+
+/* Cart and wishlist on phones open like the reseller modal's bottom sheet:
+   the page slides up from the bottom edge with rounded top corners and a
+   soft lift shadow, on the same iOS-style curve, then settles flat. Leaving
+   slides it back down. */
+@media (max-width: 749px) {
+  .route-view--sheet {
+    animation: route-sheet-in 1s cubic-bezier(0.32, 0.72, 0, 1) backwards;
+  }
+  .route-view--sheet.is-leaving {
+    animation: route-sheet-out 0.34s cubic-bezier(0.4, 0, 0.6, 1) both;
+  }
+}
+@keyframes route-sheet-in {
+  from {
+    opacity: 0.6;
+    transform: translate3d(0, 70svh, 0);
+    border-radius: 26px 26px 0 0;
+    box-shadow: 0 -18px 48px rgb(74 32 21 / 0.18);
+  }
+  70% { opacity: 1; border-radius: 26px 26px 0 0; }
+  to { opacity: 1; transform: none; border-radius: 0; box-shadow: none; }
+}
+@keyframes route-sheet-out {
+  to { opacity: 0; transform: translate3d(0, 40svh, 0); border-radius: 26px 26px 0 0; }
+}
+
+/* Tactile press on touch screens, where hover never fires. */
+@media (hover: none) {
+  :where(a, button, [role='button']) {
+    transition: transform 0.25s var(--rv-ease), opacity 0.25s var(--rv-ease);
+    -webkit-tap-highlight-color: transparent;
+  }
+  :where(button, [role='button'], .zk-btn, .hm-collection, .zk-card, a[class*='btn']):active {
+    transform: scale(0.97);
+  }
+}
 
 /* Marquee track; the content is duplicated in markup so the loop is seamless. */
 .zk-marquee {
@@ -780,7 +890,8 @@ ul, ol {
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
-  [data-rv] { opacity: 1; transform: none; }
+  [data-rv] { opacity: 1; transform: none; filter: none; clip-path: none; }
+  .zl-reveal-pre { opacity: 1 !important; transform: none !important; filter: none !important; }
 }
 
 /* iOS Safari zooms the viewport when a focused field is under 16px. */
@@ -806,7 +917,8 @@ ul, ol {
     min-height: 0;
     aspect-ratio: auto;
     padding-top: var(--sp-10);
-    background: linear-gradient(to right, #593024, #7f4c3d);
+    /* Matches the hero photo's own orange sweep. */
+    background: linear-gradient(to right, #c8441a, #e8642a);
   }
   .app .zl-banner .zl-banner__labels {
     position: static;
@@ -833,7 +945,7 @@ ul, ol {
     padding-inline: var(--sp-4);
     font-size: clamp(2.5rem, 13vw, 4rem);
   }
-  /* Brand orange is too close to the brown backdrop to read. */
+  /* Brand orange is too close to the orange backdrop to read. */
   .app .zl-banner .zl-banner__title-sub { color: #ffb38a; }
   .app .zl-banner .zl-banner__scrim { display: none; }
   .app .zl-banner .zl-banner__bg {
@@ -842,19 +954,21 @@ ul, ol {
     order: 3;
     width: 100%;
     aspect-ratio: 2 / 1;
-    /* Cutout: the backdrop fades into the card while the people stay solid.
+    /* The photo's top edge fades into the card so it has no hard line.
        !important because the desktop photo is set inline. */
-    background-image: url('./assets/new-images/hero-cutout.webp') !important;
+    background-image: url('./assets/new-images/hero-neworange.webp') !important;
     background-position: right center;
     filter: none;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%);
+    mask-image: linear-gradient(to bottom, transparent, #000 22%);
   }
 }
 
 @media (max-width: 600px) {
-  .app .zl-banner.zl-banner { background: linear-gradient(to right, #63372b, #895445); }
+  .app .zl-banner.zl-banner { background: linear-gradient(to right, #c8441a, #ea6a30); }
   .app .zl-banner .zl-banner__bg {
     aspect-ratio: 7 / 4;
-    background-position: 92% center;
+    background-position: 100% center;
   }
   .app .zl-banner.zl-banner {
     min-height: clamp(420px, 60svh, 540px);

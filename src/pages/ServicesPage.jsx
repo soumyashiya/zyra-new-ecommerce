@@ -11,7 +11,7 @@ import './About.css'
 import './ServicesPage.css'
 import { products as catalogProducts, RESEARCH_AREAS } from './dealsProducts'
 
-import heroImg from '../assets/new-images/hero.png'
+import heroImg from '../assets/new-images/hero-neworange.webp'
 import processImg from '../assets/images/product-show2.jpeg'
 
 const Arrow = ({ size = 14 }) => (
@@ -244,14 +244,21 @@ function useReveal(rootRef) {
     }
     const io = new IntersectionObserver(
       (entries) => {
+        let batch = 0
         entries.forEach((e) => {
-          if (e.isIntersecting) {
-            e.target.classList.remove('zl-reveal-pre')
-            io.unobserve(e.target)
-          }
+          if (!e.isIntersecting) return
+          const el = e.target
+          io.unobserve(el)
+          if (!el.classList.contains('zl-reveal-pre')) return
+          // Items entering together cascade in, unless they set their own delay.
+          if (!el.style.getPropertyValue('--reveal-delay')) el.style.setProperty('--reveal-delay', `${batch * 80}ms`)
+          batch += 1
+          el.classList.add('zl-reveal-in')
+          el.classList.remove('zl-reveal-pre')
+          setTimeout(() => el.classList.remove('zl-reveal-in'), 1800)
         })
       },
-      { threshold: 0.1, rootMargin: '0px 0px -40px 0px' },
+      { threshold: 0, rootMargin: '0px' },
     )
     els.forEach((el) => io.observe(el))
     return () => io.disconnect()

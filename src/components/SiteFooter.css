@@ -351,6 +351,14 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--sp-8) var(--sp-5);
   }
+  /* The odd column out spans the row and splits its links two-up, so no
+     half-empty row is left beside it. */
+  .ftr__col:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .ftr__col:last-child:nth-child(odd) ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--sp-5);
+  }
   .ftr-promises__grid {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--sp-6);

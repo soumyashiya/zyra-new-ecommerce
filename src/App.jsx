@@ -1,6 +1,7 @@
-import { Suspense, lazy, useEffect } from 'react'
+import { Suspense, lazy, startTransition, useEffect, useState } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
 import Header from './components/Header'
+import ResellerModal from './components/ResellerModal'
 import './App.css'
 
 /* Route-level code splitting.
@@ -31,17 +32,43 @@ const ShippingPolicy = lazy(() => import('./pages/ShippingPolicy'))
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'))
 const TermsOfService = lazy(() => import('./pages/TermsOfService'))
 
-/* Reset scroll to the top on every route change, so each page
-   opens at its hero instead of keeping the previous scroll position.
-   Skips the reset when a route was entered with location.state.scrollTo,
-   so the landing route can honor a cross-page anchor jump instead. */
-function ScrollToTop() {
-  const { pathname, state } = useLocation()
+/* Page-to-page transition, in the same spirit as the reseller modal: the
+   current page eases out, the scroll resets while nothing is on screen, then
+   the new page rises and comes into focus. While the old page is leaving, the
+   router keeps rendering it (`shown`); changes within the same page (search,
+   state) render straight away. Reduced motion skips the exit wait. */
+const ROUTE_EXIT_MS = 340
+
+function usePageTransition() {
+  const location = useLocation()
+  const [shown, setShown] = useState(location)
+  const leaving = location.pathname !== shown.pathname
+  const view = leaving ? shown : location
+
   useEffect(() => {
-    if (state && state.scrollTo) return
-    window.scrollTo(0, 0)
-  }, [pathname, state])
-  return null
+    if (location.pathname === shown.pathname) return undefined
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    /* A transition, so if the next page's code is still loading React keeps
+       the faded-out old page in place instead of flashing the fallback; the
+       new page then rises in as soon as it is ready. */
+    const timer = window.setTimeout(
+      () => startTransition(() => setShown(location)),
+      reduce ? 0 : ROUTE_EXIT_MS,
+    )
+    return () => window.clearTimeout(timer)
+  }, [location, shown.pathname])
+
+  /* Reset scroll to the top when the new page goes on screen, so each page
+     opens at its hero. Skipped when a route was entered with
+     location.state.scrollTo, so the landing route can honor a cross-page
+     anchor jump instead. */
+  const { pathname: viewPath, state: viewState } = view
+  useEffect(() => {
+    if (viewState && viewState.scrollTo) return
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  }, [viewPath, viewState])
+
+  return { view, leaving }
 }
 
 /* Minimal, brand-toned fallback shown while a route chunk loads.
@@ -55,18 +82,26 @@ function RouteFallback() {
    — no header, no default main padding — for a focused, distraction-free UI. */
 const CHROMELESS_ROUTES = new Set(['/signin', '/forgot-password', '/reset-password'])
 
+/* Pages that open like the reseller modal's bottom sheet on phones: they
+   slide up over the page and slide back down when left (see index.css). */
+const SHEET_ROUTES = new Set(['/cart', '/wishlist'])
+
 function App() {
-  const { pathname } = useLocation()
-  const chromeless = CHROMELESS_ROUTES.has(pathname)
+  const { view, leaving } = usePageTransition()
+  const chromeless = CHROMELESS_ROUTES.has(view.pathname)
 
   return (
     <div className="app">
       <a className="skip-link" href="#main-content">Skip to main content</a>
-      <ScrollToTop />
       {!chromeless && <Header />}
+      {!chromeless && <ResellerModal />}
       <main id="main-content" className={`main ${chromeless ? 'main--bare' : ''}`}>
         <Suspense fallback={<RouteFallback />}>
-          <Routes>
+          <div
+            key={view.pathname}
+            className={`route-view${SHEET_ROUTES.has(view.pathname) ? ' route-view--sheet' : ''}${leaving ? ' is-leaving' : ''}`}
+          >
+          <Routes location={view}>
             <Route path="/" element={<Deals />} />
             <Route path="/about" element={<About />} />
             <Route path="/services" element={<ServicesPage />} />
@@ -89,6 +124,7 @@ function App() {
             <Route path="/terms-of-service" element={<TermsOfService />} />
             <Route path="*" element={<Deals />} />
           </Routes>
+          </div>
         </Suspense>
       </main>
     </div>

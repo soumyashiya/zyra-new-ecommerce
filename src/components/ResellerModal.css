@@ -1,0 +1,407 @@
+/* ==========================================================================
+   Authorised-reseller modal
+   Brand-orange campaign photo on the left, warm white copy panel on the right.
+   Phones: photo becomes a short banner above the copy, sheet rises from the
+   bottom edge.
+   ========================================================================== */
+
+.rsm {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  background:
+    radial-gradient(120% 90% at 20% 100%, rgb(232 85 13 / 0.28), transparent 60%),
+    rgb(34 14 6 / 0.58);
+  -webkit-backdrop-filter: blur(8px) saturate(1.1);
+  backdrop-filter: blur(8px) saturate(1.1);
+  animation: rsm-fade 1200ms cubic-bezier(0.33, 0, 0.2, 1) both;
+}
+
+.rsm__dialog {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  /* One row the height of the dialog: a long copy column scrolls inside
+     itself instead of stretching the photo past the rounded edge. */
+  grid-template-rows: minmax(0, 1fr);
+  width: min(100%, 64rem);
+  max-height: min(44rem, calc(100svh - 2rem));
+  overflow: hidden;
+  border-radius: 28px;
+  background: #fffaf6;
+  box-shadow:
+    0 40px 90px -30px rgb(80 24 2 / 0.55),
+    0 0 0 1px rgb(255 255 255 / 0.6) inset;
+  animation: rsm-rise 1400ms cubic-bezier(0.25, 0.8, 0.25, 1) 220ms both;
+}
+
+/* ---- Photo -------------------------------------------------------------- */
+.rsm__media {
+  position: relative;
+  margin: 0;
+  min-height: 100%;
+  background: linear-gradient(160deg, #f4b896, #e8550d 55%, #c8441a);
+}
+.rsm__media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+}
+/* Soft warm fade at the foot of the photo. */
+.rsm__media::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 38%;
+  background: linear-gradient(to top, rgb(120 34 2 / 0.55), transparent);
+  pointer-events: none;
+}
+
+.rsm__chip {
+  position: absolute;
+  left: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 1rem 0.7rem 0.85rem;
+  border-radius: 999px;
+  background: rgb(255 250 246 / 0.82);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 30px -12px rgb(60 18 2 / 0.5);
+  color: #3a1a0c;
+  line-height: 1.15;
+}
+.rsm__chip strong {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.rsm__chip small {
+  display: block;
+  font-size: 0.72rem;
+  color: rgb(58 26 12 / 0.65);
+}
+.rsm__chip-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #22a06b;
+  box-shadow: 0 0 0 4px rgb(34 160 107 / 0.18);
+}
+
+/* ---- Copy --------------------------------------------------------------- */
+.rsm__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.95rem;
+  min-height: 0;
+  overflow-y: auto;
+  padding: clamp(1.75rem, 3vw, 2.6rem) clamp(1.75rem, 3.4vw, 3.25rem);
+  background:
+    radial-gradient(90% 60% at 100% 0%, rgb(255 209 186 / 0.55), transparent 70%),
+    #fffaf6;
+  color: rgb(var(--c-text));
+}
+
+.rsm__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgb(var(--c-accent));
+}
+.rsm__eyebrow-line {
+  width: 1.75rem;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.rsm__brand {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  line-height: 1;
+  color: #1d1d1d;
+}
+.rsm__brand-name {
+  font-size: 1.65rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.rsm__brand-name sup {
+  margin-left: 2px;
+  font-size: 0.45em;
+  font-weight: 600;
+}
+.rsm__brand-sub {
+  margin-top: 0.25rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.rsm__title {
+  margin: 0.1rem 0 0;
+  max-width: 18ch;
+  font-family: var(--font-heading);
+  font-size: clamp(1.85rem, 1.2rem + 1.8vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  color: #1d1d1d;
+}
+.rsm__title em {
+  font-style: normal;
+  color: rgb(var(--c-accent));
+}
+
+.rsm__text {
+  margin: 0;
+  max-width: 44ch;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: rgb(var(--c-text) / 0.75);
+}
+
+.rsm__trust {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+  margin: 0.1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.rsm__trust li {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid rgb(232 85 13 / 0.14);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.7);
+}
+.rsm__trust-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgb(232 85 13 / 0.1);
+  color: rgb(var(--c-accent));
+}
+.rsm__trust strong {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #1d1d1d;
+}
+.rsm__trust small {
+  display: block;
+  margin-top: 1px;
+  font-size: 0.8rem;
+  color: rgb(var(--c-text) / 0.62);
+}
+
+.rsm__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  width: 100%;
+  margin-top: 0.35rem;
+}
+.rsm__btn {
+  display: inline-flex;
+  flex: 1 1 11rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 52px;
+  padding: 0 1.4rem;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 200ms ease, box-shadow 200ms ease, background-color 200ms ease, color 200ms ease;
+}
+.rsm__btn svg { transition: transform 200ms ease; }
+.rsm__btn--primary {
+  border: 0;
+  background: var(--gradient-accent);
+  color: #fff;
+  box-shadow: 0 14px 30px -14px rgb(232 85 13 / 0.9);
+}
+.rsm__btn--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 36px -14px rgb(232 85 13 / 0.95);
+}
+.rsm__btn--primary:hover svg { transform: translateX(3px); }
+.rsm__btn--ghost {
+  border: 1.5px solid rgb(29 29 29 / 0.16);
+  background: #fff;
+  color: #1d1d1d;
+}
+.rsm__btn--ghost:hover {
+  border-color: rgb(var(--c-accent));
+  color: rgb(var(--c-accent));
+}
+.rsm__btn--ghost:hover svg { transform: translate(2px, -2px); }
+
+.rsm__fine {
+  margin: 0.1rem 0 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: rgb(var(--c-text) / 0.5);
+}
+
+.rsm__close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.85);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 18px -8px rgb(60 18 2 / 0.45);
+  color: #1d1d1d;
+  cursor: pointer;
+  transition: transform 200ms ease, background-color 200ms ease, color 200ms ease;
+}
+.rsm__close:hover {
+  transform: rotate(90deg);
+  background: rgb(var(--c-accent));
+  color: #fff;
+}
+
+.rsm :focus-visible {
+  outline: 2px solid rgb(var(--c-focus));
+  outline-offset: 3px;
+}
+/* The dialog only takes focus so Tab starts inside it; no ring on the card. */
+.rsm .rsm__dialog:focus,
+.rsm .rsm__dialog:focus-visible { outline: none; }
+
+/* ---- Close animation ---------------------------------------------------- */
+.rsm.is-closing { animation: rsm-fade-out 380ms cubic-bezier(0.4, 0, 0.6, 1) both; }
+.rsm.is-closing .rsm__dialog { animation: rsm-sink 380ms cubic-bezier(0.4, 0, 0.6, 1) both; }
+
+@keyframes rsm-fade {
+  from { opacity: 0; -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); }
+}
+@keyframes rsm-fade-out { to { opacity: 0; } }
+@keyframes rsm-rise {
+  from { opacity: 0; transform: translateY(28px) scale(0.96); filter: blur(8px); }
+  55% { filter: blur(0); }
+}
+@keyframes rsm-sink { to { opacity: 0; transform: translateY(16px) scale(0.98); } }
+
+/* ---- Tablet: narrower copy column -------------------------------------- */
+@media (max-width: 900px) {
+  .rsm__dialog { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
+  .rsm__trust small { display: none; }
+}
+
+/* ---- Phones: bottom sheet with a photo banner -------------------------- */
+@media (max-width: 680px) {
+  .rsm {
+    place-items: end center;
+    padding: 0;
+  }
+  .rsm__dialog {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    /* Full width on phones; a centred sheet on folded-open and small
+       tablets so the banner doesn't balloon. */
+    width: min(100%, 34rem);
+    max-height: 94svh;
+    border-radius: 26px 26px 0 0;
+    animation-name: rsm-sheet;
+  }
+  .rsm.is-closing .rsm__dialog { animation-name: rsm-sheet-out; }
+  /* 5:4 keeps the face, the pen and the pointing hand in frame; the cap
+     stops it eating short screens (landscape phones, small foldables). */
+  .rsm__media {
+    min-height: 0;
+    width: 100%;
+    height: min(calc(min(100vw, 34rem) * 0.8), 40svh);
+  }
+  .rsm__media img { object-position: center 14%; }
+  /* The banner is too small for the badge without covering the model or the
+     pen; the copy below carries the same claim. */
+  .rsm__chip { display: none; }
+  .rsm__body {
+    gap: 0.9rem;
+    padding: 1.5rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom));
+  }
+  .rsm__brand { display: none; }
+  .rsm__title { max-width: none; font-size: clamp(1.7rem, 7.4vw, 2.1rem); }
+  .rsm__text { font-size: 0.92rem; }
+  .rsm__trust li { padding: 0.55rem 0.75rem; }
+  .rsm__actions { flex-direction: column; }
+  .rsm__btn { flex: none; width: 100%; }
+}
+
+/* Very small phones (320px): tighter copy so the buttons stay in reach. */
+@media (max-width: 360px) {
+  .rsm__body { gap: 0.75rem; padding-inline: 1rem; }
+  .rsm__title { font-size: 1.55rem; }
+  .rsm__text { font-size: 0.88rem; }
+}
+
+@keyframes rsm-sheet { from { opacity: 0.4; transform: translateY(100%); } }
+@media (max-width: 680px) {
+  .rsm__dialog { animation-duration: 1200ms; animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
+}
+
+/* ---- Content choreography: photo settles, copy cascades in -------------- */
+.rsm__media img { animation: rsm-settle 2.4s cubic-bezier(0.25, 0.8, 0.25, 1) 220ms backwards; }
+.rsm__body > * { animation: rsm-item 1000ms cubic-bezier(0.25, 0.8, 0.25, 1) backwards; }
+.rsm__body > :nth-child(1) { animation-delay: 600ms; }
+.rsm__body > :nth-child(2) { animation-delay: 690ms; }
+.rsm__body > :nth-child(3) { animation-delay: 780ms; }
+.rsm__body > :nth-child(4) { animation-delay: 870ms; }
+.rsm__body > :nth-child(5) { animation-delay: 960ms; }
+.rsm__body > :nth-child(6) { animation-delay: 1050ms; }
+.rsm__body > :nth-child(n+7) { animation-delay: 1140ms; }
+.rsm__close { animation: rsm-item 900ms cubic-bezier(0.25, 0.8, 0.25, 1) 900ms backwards; }
+@keyframes rsm-settle { from { transform: scale(1.12); } }
+@keyframes rsm-item { from { opacity: 0; transform: translateY(12px); } }
+@keyframes rsm-sheet-out { to { transform: translateY(100%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .rsm,
+  .rsm__dialog,
+  .rsm.is-closing,
+  .rsm.is-closing .rsm__dialog,
+  .rsm__media img,
+  .rsm__body > *,
+  .rsm__close { animation: none; }
+  .rsm__btn,
+  .rsm__btn svg,
+  .rsm__close { transition: none; }
+}

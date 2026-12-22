@@ -43,13 +43,7 @@
 .zl-contact p { margin: 0; color: var(--color-muted); }
 
 /* ---------- Reveal ---------- */
-.zl-reveal-pre {
-  opacity: 0;
-  transform: translateY(22px);
-  transition:
-    opacity 560ms var(--ease-out) var(--reveal-delay, 0ms),
-    transform 560ms var(--ease-out) var(--reveal-delay, 0ms);
-}
+/* .zl-reveal-pre / .zl-reveal-in live in index.css */
 
 /* ---------- Eyebrow ---------- */
 .zl-eyebrow {
@@ -103,7 +97,8 @@
   position: absolute;
   inset: 0;
   background-size: cover;
-  background-position: center;
+  /* The people stand on the right of the hero photo; keep them in frame. */
+  background-position: right center;
   background-repeat: no-repeat;
   pointer-events: none;
   z-index: 0;
@@ -676,7 +671,7 @@
 }
 .zl-visit__info {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   gap: 16px;
 }
 .zl-visit__info-card {

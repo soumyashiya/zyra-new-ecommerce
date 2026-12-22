@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
+import gsap from 'gsap'
+import { useGSAP } from '@gsap/react'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { SplitText } from 'gsap/SplitText'
 import { useCart } from '../context/cart-context'
 import { newsletterSubscribe, ApiError } from '../lib/api'
-import { Microscope, Snowflake, FlaskConical, Layers, PackageCheck, FileCheck2, MessageCircle, Users } from 'lucide-react'
+import { Microscope, Snowflake, FlaskConical, Layers, PackageCheck, FileCheck2, MessageCircle, Users, Quote, BadgeCheck } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import Lenis from 'lenis'
 import SiteFooter from '../components/SiteFooter'
@@ -13,9 +17,13 @@ import { products as catalogProducts } from './dealsProducts'
 import './Deals.css'
 
 /* ---------- Home-page media ---------- */
-import heroImg from '../assets/new-images/hero.png'
-import heroCutout from '../assets/new-images/hero-cutout.webp'
-import newProductImg from '../assets/new-images/new.png'
+/* Brand-orange photography, generated for the home page. */
+/* AI campaign shot: three models holding ALLUVI NAD+ / GLOW / RETATRUTIDE
+   pens on the brand-orange sweep. Built by scripts/hero-orange.mjs from
+   hero-neworange.jpeg (3.4:1, open backdrop on the left for the copy). */
+import heroImg from '../assets/new-images/hero-neworange.webp'
+/* Retatrutide carton + pen on the hero's orange sweep (AI studio shot). */
+import newProductImg from '../assets/new-images/pair-reta.webp'
 import weComparedImg from '../assets/new-images/we-compared.png'
 import aboutSectionImg from '../assets/new-images/about.png'
 import aboutImg2 from '../assets/images/new/home-about2.webp'
@@ -27,6 +35,9 @@ import stayImg4 from '../assets/new-images/six-reason4.png'
 
 /* 2 × 2 grid beside "Six reasons labs stay" (1122×1402 photos, 4:5 frames). */
 const STAY_PHOTOS = [stayImg1, stayImg2, stayImg3, stayImg4]
+
+/* Registered once at module scope; GSAP ignores repeat registrations. */
+gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText)
 
 /* =========================================================================
    Home
@@ -118,11 +129,11 @@ const STANDARDS = [
 ]
 
 const REVIEWS = [
-  { name: 'Emily C.', text: 'Fast support and remarkably consistent products. Zyra Labs has become our go-to source for research-grade peptides.' },
-  { name: 'Sofia B.', text: 'Secure delivery, excellent communication, and a team that genuinely understands what reliability means in this field.' },
-  { name: 'Michael R.', text: 'The consistency across batches is what keeps me coming back. Helpful guidance and a smooth ordering experience throughout.' },
-  { name: 'Aisha K.', text: 'Documentation and traceability are flawless. I trust their batches the way I trust my own bench notes.' },
-  { name: 'James W.', text: 'We compared four suppliers over six months. Zyra Labs was the only one whose purity numbers held up under independent retesting.' },
+  { name: 'Emily C.', role: 'Lab manager', text: 'Fast support and remarkably consistent products. Zyra Labs has become our go-to source for research-grade peptides.' },
+  { name: 'Sofia B.', role: 'Research associate', text: 'Secure delivery, excellent communication, and a team that genuinely understands what reliability means in this field.' },
+  { name: 'Michael R.', role: 'Principal investigator', text: 'The consistency across batches is what keeps me coming back. Helpful guidance and a smooth ordering experience throughout.' },
+  { name: 'Aisha K.', role: 'Analytical chemist', text: 'Documentation and traceability are flawless. I trust their batches the way I trust my own bench notes.' },
+  { name: 'James W.', role: 'Lab director', text: 'We compared four suppliers over six months. Zyra Labs was the only one whose purity numbers held up under independent retesting.' },
 ]
 
 /* -------------------------------------------------------------------------
@@ -133,11 +144,7 @@ const Hero = () => (
   <section className="hm-hero" id="home">
     <div className="hm-wide">
       <div className="zk-media hm-hero__card">
-        {/* Phones/tablets: backdrop fades into the card, people stay solid. */}
-        <picture>
-          <source media="(max-width: 900px)" srcSet={heroCutout} type="image/webp" />
-          <img src={heroImg} alt="" fetchPriority="high" />
-        </picture>
+        <img src={heroImg} alt="" fetchPriority="high" />
         <div className="zk-media__scrim zk-media__scrim--bottom" />
         {/* Glass bubbles behind the copy; phones only. */}
         <div className="hm-hero__bubbles" aria-hidden="true">
@@ -377,38 +384,103 @@ const FeatureQuote = ({ img, quote, attribution, cta, to, reverse = false }) => 
 )
 
 /* -------------------------------------------------------------------------
-   Split testimonial — photo on the left, light panel with copy on the right
+   Split testimonial — editorial pull-quote card
+   Laid out like a magazine spread: portrait plate on the left, a serif pull
+   quote set against open space on the right. figure/blockquote/figcaption so
+   the attribution is tied to the quote for assistive tech, not just visually.
+
+   The quote rises a word at a time from behind a per-word mask. SplitText
+   runs with autoSplit, so it re-splits once Instrument Serif has loaded and
+   again on resize — without it the words are measured against the fallback
+   serif and the mask crops at the wrong height.
    ------------------------------------------------------------------------- */
 
-const SplitQuote = ({ img, eyebrow, headline, body, name, role, cta, to }) => (
-  <section className="zk-section zk-section--sm hm-split">
-    <div className="zk-container">
-      <div className="hm-split__card" data-rv="scale">
-        <div className="hm-split__media">
-          <img src={img} alt="" loading="lazy" />
-        </div>
-        <div className="hm-split__body">
-          <p className="hm-split__eyebrow">{eyebrow}</p>
-          <blockquote className="hm-split__title">&ldquo;{headline}&rdquo;</blockquote>
-          <p className="hm-split__text">
-            {body}
-            {/* One line on desktop; initials, name and role as a row on phones. */}
+const SplitQuote = ({ img, eyebrow, headline, body, name, role, cta, to }) => {
+  const initials = name.split(' ').map((word) => word[0]).join('')
+  const cardRef = useRef(null)
+  const titleRef = useRef(null)
+  const hairRef = useRef(null)
+
+  useGSAP(
+    () => {
+      /* No-preference only, so a reduced-motion visitor gets the finished
+         card. gsap.from() leaves the natural state visible, so the text is
+         also readable if this never runs at all. */
+      const mm = gsap.matchMedia()
+
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        const scrollTrigger = { trigger: cardRef.current, start: 'top 78%', once: true }
+
+        const split = SplitText.create(titleRef.current, {
+          type: 'words',
+          mask: 'words',
+          autoSplit: true,
+          /* Returning the tween lets autoSplit kill it before a re-split. */
+          onSplit: (self) =>
+            gsap.from(self.words, {
+              yPercent: 100,
+              opacity: 0,
+              duration: 0.7,
+              ease: 'expo.out',
+              stagger: 0.065,
+              delay: 0.15,
+              scrollTrigger,
+            }),
+        })
+
+        gsap.from(hairRef.current, {
+          scaleX: 0,
+          transformOrigin: 'left center',
+          duration: 0.9,
+          ease: 'expo.out',
+          scrollTrigger,
+        })
+
+        /* Restores the original text nodes for assistive tech on unmount. */
+        return () => split.revert()
+      })
+    },
+    { scope: cardRef },
+  )
+
+  return (
+    <section className="zk-section zk-section--sm hm-split">
+      <div className="zk-container">
+        <figure className="hm-split__card" data-rv="scale" ref={cardRef}>
+          <div className="hm-split__media">
+            <img src={img} alt="" loading="lazy" />
+          </div>
+
+          <div className="hm-split__body">
+            <p className="hm-split__eyebrow">
+              <span>{eyebrow}</span>
+              <span className="hm-split__hair" aria-hidden="true" ref={hairRef} />
+            </p>
+
+            <blockquote className="hm-split__quote">
+              <span className="hm-split__mark" aria-hidden="true">&ldquo;</span>
+              <p className="hm-split__title" ref={titleRef}>{headline}</p>
+              <p className="hm-split__text">{body}</p>
+            </blockquote>
+
+            <Btn to={to} arrow>{cta}</Btn>
+          </div>
+
+          {/* Print-style credit. A direct child of <figure> so it captions the
+              quote; grid parks it over the photo on desktop and drops it to
+              its own ruled row on phones. */}
+          <figcaption className="hm-split__plate">
+            <span className="hm-split__initials" aria-hidden="true">{initials}</span>
             <span className="hm-split__who">
-              <span className="hm-split__initials" aria-hidden="true">
-                {name.split(' ').map((word) => word[0]).join('')}
-              </span>
-              <span className="hm-split__dash">— </span>
               <span className="hm-split__name">{name}</span>
-              <span className="hm-split__dash">, </span>
               <span className="hm-split__role">{role}</span>
             </span>
-          </p>
-          <Btn to={to} arrow>{cta}</Btn>
-        </div>
+          </figcaption>
+        </figure>
       </div>
-    </div>
-  </section>
-)
+    </section>
+  )
+}
 
 /* -------------------------------------------------------------------------
    Collection rail
@@ -418,26 +490,34 @@ const Collections = () => {
   const [railRef, rail] = useRail()
   return (
     <section className="zk-section hm-collections">
-      <div className="zk-container">
+      {/* Title block and rail controls share one row, so the arrows read as
+          part of the heading rather than floating beneath it. */}
+      <div className="zk-container hm-collections__head">
         <SectionHead
+          eyebrow="The catalogue"
           title="Shop by research area"
           lede="Targeted compounds, grouped the way labs actually order them."
+          align="start"
+          className="hm-collections__intro"
         />
-        <RailNav rail={rail} label="collection" className="hm-best__nav" />
+        <RailNav rail={rail} label="collection" className="hm-collections__nav" />
       </div>
 
       <div className="hm-best__railwrap">
         <div className="zk-rail hm-collections__rail" ref={railRef}>
           {COLLECTIONS.map((c) => (
-            <Link to={c.to} className="zk-media hm-collection" key={c.title}>
-              <img src={c.img} alt="" loading="lazy" />
-              <div className="zk-media__scrim zk-media__scrim--bottom" />
+            <Link to={c.to} className="hm-collection" key={c.title}>
+              <div className="hm-collection__media">
+                <img src={c.img} alt="" loading="lazy" />
+              </div>
               <div className="hm-collection__body">
                 <div>
                   <h3>{c.title}</h3>
                   <p>{c.note}</p>
                 </div>
-                <ArrowRight size={20} />
+                <span className="hm-collection__go" aria-hidden="true">
+                  <ArrowRight size={18} />
+                </span>
               </div>
             </Link>
           ))}
@@ -453,12 +533,12 @@ const Collections = () => {
 
 /* Bento: one proof panel (photo + headline numbers) beside six icon cards. */
 const Standards = () => (
-  <section className="zk-section" id="why-us">
+  <section className="zk-section hm-standards" id="why-us">
     <div className="zk-container">
       <div className="hm-stay">
         <div className="hm-stay__copy">
           <h2 className="hm-stay__title zk-title" data-rv>
-            Six reasons<br />labs <em>stay</em>
+            Six reasons<br /><span className="hm-stay__hot">labs <em>stay</em></span>
           </h2>
           <p className="hm-stay__lede" data-rv style={{ '--reveal-delay': '80ms' }}>
             The standards behind every product we ship — from the first assay to the
@@ -531,30 +611,66 @@ const AboutSplit = () => (
    Review cloud
    ------------------------------------------------------------------------- */
 
-const ReviewCloud = () => (
-  <section className="zk-section hm-reviews" id="testimonials">
-    <div className="zk-container">
-      <div className="hm-reviews__stage">
-        <h2 className="hm-reviews__stat">
-          <span data-rv>10,000+</span>
-          <span data-rv style={{ '--reveal-delay': '120ms' }}>researchers served</span>
-        </h2>
+const initialsOf = (name) => name.replace(/[^A-Za-z ]/g, '').split(' ').map((w) => w[0]).join('').slice(0, 2)
 
-        {REVIEWS.map((r, i) => (
-          <blockquote
-            className={`hm-review hm-review--${i + 1}`}
-            key={r.name}
-            data-rv="scale"
-            style={{ '--reveal-delay': `${i * 90}ms` }}
-          >
-            <cite>{r.name}</cite>
-            <p>{r.text}</p>
-          </blockquote>
-        ))}
+/* The strongest quote leads as a large card; the rest sit in a 2 × 2 grid
+   beside it (desktop), under it (tablet) or in a swipe rail (phones). */
+const ReviewCloud = () => {
+  const featured = REVIEWS[REVIEWS.length - 1]
+  const rest = REVIEWS.slice(0, -1)
+  return (
+    <section className="zk-section hm-reviews" id="testimonials">
+      <div className="zk-container">
+        <header className="hm-reviews__head">
+          <div>
+            <p className="hm-reviews__eyebrow" data-rv>What labs say</p>
+            <h2 className="hm-reviews__title" data-rv>
+              10,000+ <span>researchers served</span>
+            </h2>
+          </div>
+          <div className="hm-reviews__score" data-rv>
+            <strong>4.9</strong>
+            <div>
+              <Stars size={15} className="hm-reviews__stars" />
+              <span>From 1,200+ verified reviews</span>
+            </div>
+          </div>
+        </header>
+
+        <div className="hm-reviews__grid">
+          <figure className="hm-rcard hm-rcard--feature" data-rv="scale">
+            <Quote className="hm-rcard__mark" size={44} strokeWidth={1.4} aria-hidden="true" />
+            <Stars size={15} className="hm-reviews__stars" />
+            <blockquote><p>{featured.text}</p></blockquote>
+            <figcaption className="hm-rcard__who">
+              <span className="hm-rcard__avatar" aria-hidden="true">{initialsOf(featured.name)}</span>
+              <span>
+                <strong>{featured.name}</strong>
+                <small>{featured.role}</small>
+              </span>
+              <span className="hm-rcard__badge"><BadgeCheck size={14} aria-hidden="true" />Verified</span>
+            </figcaption>
+          </figure>
+
+          {rest.map((r) => (
+            <figure className="hm-rcard" key={r.name} data-rv>
+              <Stars size={13} className="hm-reviews__stars" />
+              <blockquote><p>{r.text}</p></blockquote>
+              <figcaption className="hm-rcard__who">
+                <span className="hm-rcard__avatar" aria-hidden="true">{initialsOf(r.name)}</span>
+                <span>
+                  <strong>{r.name}</strong>
+                  <small>{r.role}</small>
+                </span>
+                <span className="hm-rcard__badge"><BadgeCheck size={14} aria-hidden="true" />Verified</span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
       </div>
-    </div>
-  </section>
-)
+    </section>
+  )
+}
 
 /* -------------------------------------------------------------------------
    Contact
@@ -646,7 +762,13 @@ function Deals() {
     }
   }, [])
 
-  /* Lenis — smooth scrolling for the whole page. */
+  /* Lenis — smooth scrolling for the whole page.
+     Driven off GSAP's ticker rather than its own rAF loop, so there is one
+     frame loop instead of two, and ScrollTrigger is updated from Lenis's
+     scroll event. Without that wiring a ScrollTrigger start is evaluated
+     against a scroll position Lenis has already moved past, and scroll-linked
+     reveals fire late. lagSmoothing(0) stops GSAP skipping time after a long
+     frame, which would otherwise jump the smoothed position. */
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
     const lenis = new Lenis({
@@ -655,14 +777,19 @@ function Deals() {
       smoothWheel: true,
     })
     lenisRef.current = lenis
-    let rafId
-    const raf = (time) => {
-      lenis.raf(time)
-      rafId = requestAnimationFrame(raf)
-    }
-    rafId = requestAnimationFrame(raf)
+
+    const onScroll = () => ScrollTrigger.update()
+    lenis.on('scroll', onScroll)
+
+    /* gsap.ticker reports seconds; Lenis expects milliseconds. */
+    const tick = (time) => lenis.raf(time * 1000)
+    gsap.ticker.add(tick)
+    gsap.ticker.lagSmoothing(0)
+
     return () => {
-      cancelAnimationFrame(rafId)
+      lenis.off('scroll', onScroll)
+      gsap.ticker.remove(tick)
+      gsap.ticker.lagSmoothing(500, 33) // GSAP's default
       lenis.destroy()
       lenisRef.current = null
     }

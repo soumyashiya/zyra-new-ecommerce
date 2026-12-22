@@ -90,13 +90,7 @@
 }
 
 /* ---------- Reveal ---------- */
-.zl-reveal-pre {
-  opacity: 0;
-  transform: translateY(22px);
-  transition:
-    opacity var(--dur-slow) var(--ease-out) var(--reveal-delay, 0ms),
-    transform var(--dur-slow) var(--ease-out) var(--reveal-delay, 0ms);
-}
+/* .zl-reveal-pre / .zl-reveal-in live in index.css */
 
 /* ---------- Buttons ---------- */
 .zl-btn {
@@ -163,7 +157,8 @@
   position: absolute;
   inset: 0;
   background-size: cover;
-  background-position: center;
+  /* The people stand on the right of the hero photo; keep them in frame. */
+  background-position: right center;
   background-repeat: no-repeat;
   pointer-events: none;
   z-index: 0;
@@ -903,4 +898,28 @@
   .zl-story { padding-left: 14px; padding-right: 14px; }
   .zl-mission__point { grid-template-columns: 44px 1fr; gap: 12px; }
   .zl-cta-band__inner { padding: 40px 18px; }
+}
+
+/* Tablets & unfolded foldables: fill the row instead of leaving a lone card
+   or a half-width text column with empty space beside it. */
+@media (min-width: 700px) and (max-width: 1024px) {
+  .zl-values__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .zl-value__body { padding: 20px; }
+  .zl-mission__copy > p { max-width: none; }
+  .zl-mission__points {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .zl-mission__point { grid-template-columns: 1fr; gap: 12px; }
+  .zl-mission__point p { max-width: none; }
+}
+@media (min-width: 601px) and (max-width: 699px) {
+  .zl-value:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+  .zl-value:last-child:nth-child(odd) .zl-value__img { aspect-ratio: 4 / 3; }
 }

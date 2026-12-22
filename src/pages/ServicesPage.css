@@ -498,3 +498,19 @@
   .zl-process__num { font-size: 1.35rem; }
   .zl-eyebrow { font-size: 0.7rem; }
 }
+
+/* Tablets: three-up fills the 9-product catalogue evenly (3 × 3). */
+@media (min-width: 740px) and (max-width: 1024px) {
+  .zl-catalog__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .zl-pcard__body { padding: 18px 16px 16px; }
+}
+/* Small tablets / unfolded foldables: a lone last card spans the row
+   side-by-side instead of leaving half the row empty. */
+@media (min-width: 601px) and (max-width: 739px) {
+  .zl-catalog__grid > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+}

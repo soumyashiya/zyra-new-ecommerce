@@ -1241,3 +1241,12 @@
 @media (prefers-reduced-motion: reduce) {
   .pd-coa[open] { animation: none; }
 }
+
+/* Two-column layout on small laptops / landscape tablets: the info column is
+   narrow, so let the lab table headers wrap instead of scrolling sideways. */
+@media (min-width: 641px) and (max-width: 1200px) {
+  .pd-janoshik-table { white-space: normal; }
+  .pd-janoshik-table th,
+  .pd-janoshik-table td { padding: var(--sp-3) var(--sp-2); }
+  .pd-janoshik-table th { letter-spacing: 0.06em; }
+}

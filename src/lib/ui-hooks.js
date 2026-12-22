@@ -31,13 +31,22 @@ export function useReveal(deps = []) {
 
     const io = new IntersectionObserver(
       (entries) => {
+        let batch = 0
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return
-          entry.target.classList.add('is-rv')
-          io.unobserve(entry.target)
+          const el = entry.target
+          // Siblings entering together cascade, unless they set their own delay.
+          if (!el.style.getPropertyValue('--reveal-delay')) {
+            el.style.setProperty('--reveal-delay', `${batch * 70}ms`)
+          }
+          batch += 1
+          el.classList.add('is-rv')
+          io.unobserve(el)
+          // Drop the stagger once in, so later hover transitions aren't delayed.
+          setTimeout(() => el.classList.add('rv-done'), 1400 + batch * 70)
         })
       },
-      { rootMargin: '0px 0px -12% 0px', threshold: 0.08 },
+      { rootMargin: '0px', threshold: 0 },
     )
 
     targets.forEach((el) => io.observe(el))
