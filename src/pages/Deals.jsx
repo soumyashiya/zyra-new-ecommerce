@@ -350,13 +350,15 @@ const Bestsellers = () => {
    Partner strip
    ------------------------------------------------------------------------- */
 
+/* A brand-orange band in the hero's own colours, the logos in white on
+   frosted-glass tiles. */
 const Partners = () => (
-  <section className="zk-section zk-section--sm hm-partners">
+  <section className="hm-partners">
     <div className="zk-container">
       <h2 className="zk-title zk-title--sm hm-partners__title" data-rv>Trusted in…</h2>
       <ul className="hm-partners__list">
         {PARTNER_MARKS.map((mark, i) => (
-          <li key={i} data-rv="fade" style={{ '--reveal-delay': `${i * 60}ms` }}>{mark}</li>
+          <li key={i} data-rv="fade" style={{ '--reveal-delay': `${i * 70}ms` }}>{mark}</li>
         ))}
       </ul>
     </div>
@@ -666,6 +668,34 @@ const ReviewCloud = () => {
               </figcaption>
             </figure>
           ))}
+        </div>
+
+        {/* Phones: the same reviews drift past in a loop instead of a swipe
+            rail. Rendered twice for a seamless loop; the copy is hidden from
+            assistive tech. Touch and hold pauses it. */}
+        <div className="hm-reviews__marquee">
+          <div className="hm-reviews__belt">
+            {[0, 1].map((copy) => (
+              <ul className="hm-reviews__loop" key={copy} aria-hidden={copy === 1 ? 'true' : undefined}>
+                {[featured, ...rest].map((r, k) => (
+                  <li key={r.name}>
+                    <figure className={`hm-rcard${k === 0 ? ' hm-rcard--feature' : ''}`}>
+                      <Stars size={13} className="hm-reviews__stars" />
+                      <blockquote><p>{r.text}</p></blockquote>
+                      <figcaption className="hm-rcard__who">
+                        <span className="hm-rcard__avatar" aria-hidden="true">{initialsOf(r.name)}</span>
+                        <span>
+                          <strong>{r.name}</strong>
+                          <small>{r.role}</small>
+                        </span>
+                        <span className="hm-rcard__badge"><BadgeCheck size={14} aria-hidden="true" />Verified</span>
+                      </figcaption>
+                    </figure>
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
         </div>
       </div>
     </section>

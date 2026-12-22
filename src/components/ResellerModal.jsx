@@ -5,10 +5,29 @@ import resellerImg from '../assets/new-images/reseller-modal.webp'
 import './ResellerModal.css'
 
 /* "Authorised reseller" welcome modal.
-   Opens every time the site is loaded, a moment after the first paint. It is
-   mounted once in App, so moving between pages does not reopen it. */
+   Opens once per visitor: on the first visit, a moment after the first paint.
+   A flag in localStorage stops it reopening on refreshes and later visits.
+   It is mounted once in App, so moving between pages does not reopen it. */
 
 const OPEN_DELAY_MS = 1600
+const SEEN_KEY = 'zyra:reseller-modal-seen'
+
+/* Storage can throw (private mode, blocked cookies): treat that as unseen
+   for reading and ignore it for writing. */
+const hasSeen = () => {
+  try {
+    return window.localStorage.getItem(SEEN_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+const markSeen = () => {
+  try {
+    window.localStorage.setItem(SEEN_KEY, '1')
+  } catch {
+    /* nothing to do */
+  }
+}
 const VERIFY_URL =
   'https://verify.janoshik.com/tests/163216-ALLUVI_RETATRUTIDE_40MG_KIT_TU3SQLQB9ZDQ'
 
@@ -28,7 +47,11 @@ const ResellerModal = () => {
   const navigate = useNavigate()
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setOpen(true), OPEN_DELAY_MS)
+    if (hasSeen()) return undefined
+    const timer = window.setTimeout(() => {
+      markSeen()
+      setOpen(true)
+    }, OPEN_DELAY_MS)
     return () => window.clearTimeout(timer)
   }, [])
 
